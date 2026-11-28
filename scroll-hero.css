@@ -225,3 +225,14 @@ html.kinetic-intro-active #page-home .kinetic-scroll-hero__progress{
     transform-origin:center center;
   }
 }
+
+/* V17: soften the harsh dark band beside the finished rider on mobile.
+   This affects only the final landing frame, not opening film playback. */
+@media (max-width:700px) {
+  #page-home .kinetic-scroll-hero.film-finished .kinetic-scroll-hero__shade {
+    background:
+      linear-gradient(90deg,rgba(5,9,15,.70) 0%,rgba(5,9,15,.46) 35%,rgba(5,9,15,.12) 73%,rgba(5,9,15,.03) 100%),
+      linear-gradient(0deg,rgba(5,9,15,.38),transparent 50%);
+    opacity:.78;
+  }
+}
