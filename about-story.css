@@ -99,3 +99,105 @@ html.about-story-motion #page-about .about-chapter-visual[data-about-reveal].abo
 @media(prefers-reduced-motion:reduce){
   #page-home .kinetic-scroll-hero__sticky::after{transition:none}
 }
+
+
+/* ABOUT V2 / editorial storytelling, inspired by considered motion and
+   restrained photographic presentation. No homepage layout changes. */
+#page-about .about-scene-hero{
+  background:#152235;
+  min-height:100svh;
+}
+#page-about .about-hero-visual{
+  position:absolute;inset:0;z-index:-1;overflow:hidden;
+}
+#page-about .about-hero-visual img{
+  width:100%;height:100%;object-fit:cover;object-position:center 57%;
+  filter:saturate(.68) brightness(.65) contrast(1.11);
+  transform:scale(1.075);
+  animation:about-intro-drift 16s ease-out both;
+}
+#page-about .about-scene-hero::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(9,18,31,.95) 0%,rgba(10,20,34,.77) 44%,rgba(12,24,40,.28) 100%),
+    linear-gradient(0deg,rgba(8,16,29,.72),transparent 55%);
+}
+#page-about .about-scene-hero::after{display:none}
+#page-about .about-hero-copy{max-width:1170px;z-index:2}
+#page-about .about-hero-copy h1{font-size:clamp(54px,7.35vw,112px);max-width:1090px;line-height:1.065}
+#page-about .about-hero-copy h1 em{font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.058em}
+#page-about .about-hero-copy>p:last-child{max-width:580px;color:#e0e6ee}
+#page-about .about-chapter-light{background:linear-gradient(117deg,#f7f8fa 0%,#edf0f4 68%,#d7dde6 100%)}
+#page-about .about-chapter-light::before{opacity:.60;clip-path:polygon(90% 0,100% 0,100% 100%,95% 100%,98% 56%)}
+#page-about .about-chapter-why{background:linear-gradient(135deg,#f4f6f8 0%,#e2e8ef 74%,#cdd7e3 100%)}
+#page-about .about-chapter-dark{
+  background:radial-gradient(ellipse at 8% 85%,rgba(64,96,120,.34),transparent 52%),
+   linear-gradient(130deg,#101c30,#1b3047 57%,#31485a);
+}
+#page-about .about-chapter-dark .about-chapter-visual{box-shadow:20px 20px 0 rgba(145,177,199,.15)}
+#page-about .about-chapter-silver{
+  background:radial-gradient(ellipse at 85% 24%,rgba(190,204,219,.80),transparent 52%),
+   linear-gradient(125deg,#edf1f5,#d5dee7 68%,#b1c0cf);
+}
+#page-about .about-chapter-standard{
+  background:linear-gradient(145deg,#f5f7f9 0%,#dce4ed 62%,#bac8d8 100%);
+}
+#page-about .about-chapter-standard::before{
+  clip-path:polygon(85% 0,100% 0,100% 100%,95% 100%,99% 51%);
+}
+#page-about .about-chapter-copy h2 em{font-family:Georgia,serif;letter-spacing:-.058em;font-style:italic}
+#page-about .about-chapter-visual{box-shadow:17px 19px 0 rgba(24,47,70,.12)}
+#page-about .about-cascade{display:flex;flex-direction:column;gap:0;margin-top:20px}
+#page-about .about-cascade [data-about-line]{
+  font-size:clamp(17px,1.75vw,25px)!important;
+  font-weight:450;line-height:1.38!important;
+  letter-spacing:-.035em;
+  margin:0!important;padding:7px 0;
+  opacity:1;
+}
+html.about-story-motion #page-about .about-chapter-clarity .about-cascade [data-about-line]{
+  opacity:0;transform:translate3d(0,-25px,0);filter:blur(4px);
+  transition:opacity .42s ease,transform .52s cubic-bezier(.22,1,.36,1),filter .5s ease;
+}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]{
+  opacity:1;transform:translate3d(0,0,0);filter:blur(0);
+}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]:nth-child(1){transition-delay:.04s}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]:nth-child(2){transition-delay:.12s}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]:nth-child(3){transition-delay:.20s}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]:nth-child(4){transition-delay:.28s}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]:nth-child(5){transition-delay:.36s}
+html.about-story-motion #page-about .about-chapter-clarity.about-lines-visible .about-cascade [data-about-line]:nth-child(6){transition-delay:.44s}
+/* A slightly stronger slide for the final direction chapter, but no extra scroll distance. */
+html.about-story-motion #page-about .about-chapter-standard .about-chapter-copy[data-about-reveal]{
+  transform:translate3d(85px,28px,0) scale(.97);
+}
+html.about-story-motion #page-about .about-chapter-standard .about-chapter-copy[data-about-reveal].about-visible{
+  transform:translate3d(0,0,0) scale(1);
+}
+html.about-story-motion #page-about .about-chapter-standard .about-chapter-visual[data-about-reveal]{
+  transform:translate3d(-85px,25px,0) scale(.87);
+}
+html.about-story-motion #page-about .about-chapter-standard .about-chapter-visual[data-about-reveal].about-visible{
+  transform:translate3d(0,0,0) scale(1);
+}
+@keyframes about-intro-drift{
+  from{transform:scale(1.075) translate3d(0,8px,0)}
+  to{transform:scale(1.035) translate3d(0,0,0)}
+}
+@media(max-width:800px){
+ #page-about .about-hero-visual img{object-position:57% center}
+ #page-about .about-scene-hero::before{
+   background:linear-gradient(0deg,rgba(8,17,30,.95) 0%,rgba(8,17,30,.68) 52%,rgba(8,17,30,.24) 100%);
+ }
+ #page-about .about-hero-copy h1{font-size:clamp(43px,10.5vw,74px)}
+ #page-about .about-chapter-clarity .about-chapter-grid{gap:25px}
+ #page-about .about-cascade [data-about-line]{font-size:18px!important;padding:4px 0}
+ #page-about .about-chapter-standard .about-chapter-copy[data-about-reveal]{max-width:100%}
+ html.about-story-motion #page-about .about-chapter-standard .about-chapter-copy[data-about-reveal]{transform:translate3d(32px,16px,0) scale(.98)}
+ html.about-story-motion #page-about .about-chapter-standard .about-chapter-visual[data-about-reveal]{transform:translate3d(-32px,15px,0) scale(.94)}
+ html.about-story-motion #page-about .about-chapter-standard [data-about-reveal].about-visible{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #page-about .about-hero-visual img{animation:none!important;transform:none!important}
+ #page-about .about-cascade [data-about-line]{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+}
