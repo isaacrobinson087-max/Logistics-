@@ -3,7 +3,7 @@
 const headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const fail=(message,status)=>Response.json({ok:false,error:message},{status,headers});
 const value=(x,max=90)=>typeof x==="string" ? x.trim().slice(0,max) : "";
-const safe=x=>/^[\\p{L}\\p{N} .,'()&\\/-]+$/u.test(x);
+const safe=x=>/^[a-zA-Z0-9 .,'()&/-]+$/.test(x);
 export async function onRequestPost({request,env}) {
   if(env.DEMO_API_ENABLED!=="true")return fail("Practice API is disabled",503);
   if(!env.DB)return fail("Database binding DB is missing",503);
