@@ -8,6 +8,7 @@ import {onRequestGet as health} from "../functions/api/health.js";
 const url="https://kinetic-logistics.pages.dev/api/bookings";
 const key="temporary-fictional-test-key-0123456789";
 const env={DEMO_API_ENABLED:"true",DEMO_API_KEY:key};
+const quotaDB={prepare(){return {bind(){return {async first(){return {hits:1}}}}}}};
 const req=(keyValue=key,body={pickup:"Test Zone A",dropoff:"Test Zone B",parcel:"Sample Parcel"})=>
   new Request(url,{method:"POST",headers:{"content-type":"application/json","X-Kinetic-Practice-Key":keyValue},body:JSON.stringify(body)});
 
@@ -26,7 +27,7 @@ test("unauthorized and wrong-key booking requests rejected",async()=>{
   assert.equal(b.status,401);
 });
 test("PII-like unexpected fields rejected",async()=>{
-  const r=await onRequestPost({request:req(key,{pickup:"Test Zone",dropoff:"Test City",parcel:"Mock",phone:"123"}),env:{...env,DB:{}}});
+  const r=await onRequestPost({request:req(key,{pickup:"Test Zone",dropoff:"Test City",parcel:"Mock",phone:"123"}),env:{...env,DB:quotaDB}});
   assert.equal(r.status,400);
 });
 test("healthy endpoint is false without key, true when fully configured",()=>{
@@ -36,7 +37,7 @@ test("healthy endpoint is false without key, true when fully configured",()=>{
 });
 test("authorized test booking writes both rows and yields opaque reference",async()=>{
   const statements=[];
-  const db={prepare(sql){return {bind(...args){return {sql,args}}}},async batch(rows){statements.push(...rows)}};
+  const db={prepare(sql){return {bind(...args){return {sql,args,async first(){return {hits:1}}}}}},async batch(rows){statements.push(...rows)}};
   const result=await onRequestPost({request:req(),env:{...env,DB:db}});
   assert.equal(result.status,201);
   const body=await result.json();

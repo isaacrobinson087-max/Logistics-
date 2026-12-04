@@ -20,12 +20,13 @@ The design homepage is intentionally left untouched.
    and redeploy.
 6. Open `https://YOUR-ASSIGNED-PAGES-DOMAIN/api/health`.
    It should return `database:"bound"`, `bookingsEnabled:false`.
-7. The practice endpoints are now **fail-closed**: in addition to the existing DB binding, both environment settings are required:
+7. **Existing D1 only:** apply `migrations/0002_practice_rate_limits.sql` in the kinetic-practice D1 Console before activation. No new database or binding is needed. Missing quota storage fails closed. The private API allows globally 5 booking requests/minute and 30 tracking requests/minute, counting authenticated attempts, with fixed UTC-minute windows. Unauthorized attempts are rejected before D1; this is not a general public DDoS or per-customer limiter.
+7a. The practice endpoints are now **fail-closed**: in addition to the existing DB binding, both environment settings are required:
    - `DEMO_API_ENABLED=true`
    - a private Cloudflare **Secret** `DEMO_API_KEY` with at least 32 independently generated random characters (never send it in a chat, put it in source code or store it in frontend HTML).
    Deployment must finish before settings apply. Leave these unset for the public prototype until the testing method and access controls are approved.
 8. For controlled synthetic-only API testing, requests must send the secret in the `X-Kinetic-Practice-Key` HTTP header; GET tracking uses that same authorization. A normal web browser visit to the tracking URL cannot supply this header. Do **not** put the key into a URL, browser script or public website. Never submit actual customer details.
-9. `GET /api/health` will report `bookingsEnabled:false` until both settings and DB are present, and will never print the secret value. Tests run automatically in `npm run build` via `npm run test`.
+9. `GET /api/health` will report `bookingsEnabled:false` until both settings and DB are present (configuration signal only; it does not verify the quota migration), and will never print the secret value. Tests run automatically in `npm run build` via `npm run test` (Node 22+ for SQLite integration tests). Keep production disabled until migration, deployment, and secure testing are confirmed.
 
 ## API contract for the next frontend integration step
 `POST /api/bookings` with JSON
@@ -42,7 +43,7 @@ and authorization, anti-abuse, and privacy protections are implemented.
 ## Security and production work remaining
 - Real authentication/session management and role-based access for admins/riders.
 - Server-authorized delivery status transitions and audit logs.
-- Rate limiting, Cloudflare Turnstile, abuse monitoring, data retention.
+- Public edge rate limiting, Cloudflare Turnstile, abuse monitoring, data retention (private global D1 quota is implemented separately).
 - Real bookings require consent, privacy policy, encryption requirements,
   backup/restore, administrative controls and customer notifications.
 - Stage frontend integration after Cloudflare Pages + D1 setup is verified.

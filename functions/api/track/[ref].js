@@ -1,10 +1,12 @@
-import { authorizePracticeRequest, practiceHeaders } from "../_practice-auth.js";
-// Read-only public tracking: generated opaque ref only; no customer PII.
+import { authorizePracticeRequest, practiceHeaders, enforcePracticeQuota } from "../_practice-auth.js";
+// Private practice tracking: generated opaque ref only; no customer PII.
 const headers=practiceHeaders;
 export async function onRequestGet({request,params,env}) {
   const denied=await authorizePracticeRequest(request,env);
   if(denied)return denied;
   if(!env.DB)return Response.json({ok:false,error:"Practice tracking is not configured"},{status:503,headers});
+  const quota=await enforcePracticeQuota(env,"tracking");
+  if(quota)return quota;
   const ref=String(params.ref||"").toUpperCase();
   if(!/^KNT-[A-F0-9]{16}$/.test(ref))
     return Response.json({ok:false,error:"Invalid tracking reference"},{status:400,headers});
