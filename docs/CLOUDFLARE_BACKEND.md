@@ -20,10 +20,12 @@ The design homepage is intentionally left untouched.
    and redeploy.
 6. Open `https://YOUR-ASSIGNED-PAGES-DOMAIN/api/health`.
    It should return `database:"bound"`, `bookingsEnabled:false`.
-7. Only when using synthetic test records, add the Pages project's **Environment
-   variable** `DEMO_API_ENABLED` with value `true`, for preview/development.
-   Redeploy. Recheck /api/health. Do NOT enable the practice API for public
-   customer orders on a production client website.
+7. The practice endpoints are now **fail-closed**: in addition to the existing DB binding, both environment settings are required:
+   - `DEMO_API_ENABLED=true`
+   - a private Cloudflare **Secret** `DEMO_API_KEY` with at least 32 independently generated random characters (never send it in a chat, put it in source code or store it in frontend HTML).
+   Deployment must finish before settings apply. Leave these unset for the public prototype until the testing method and access controls are approved.
+8. For controlled synthetic-only API testing, requests must send the secret in the `X-Kinetic-Practice-Key` HTTP header; GET tracking uses that same authorization. A normal web browser visit to the tracking URL cannot supply this header. Do **not** put the key into a URL, browser script or public website. Never submit actual customer details.
+9. `GET /api/health` will report `bookingsEnabled:false` until both settings and DB are present, and will never print the secret value. Tests run automatically in `npm run build` via `npm run test`.
 
 ## API contract for the next frontend integration step
 `POST /api/bookings` with JSON
