@@ -5,6 +5,6 @@ export function onRequestGet({env}) {
     status: "ok",
     mode: "practice",
     database: env.DB ? "bound" : "not-configured",
-    bookingsEnabled: Boolean(env.DB && env.DEMO_API_ENABLED === "true")
+    bookingsEnabled: Boolean(env.DB && env.DEMO_API_ENABLED === "true" && typeof env.DEMO_API_KEY === "string" && env.DEMO_API_KEY.length >= 32)
   }, {headers: {"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 }
