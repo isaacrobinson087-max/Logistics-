@@ -10,6 +10,8 @@ const base="https://kinetic-logistics.pages.dev/api/";
 const payload={pickup:"Demo Zone A",dropoff:"Demo Zone B",parcel:"Sample parcel"};
 function setup(t,withQuota=true){
  const sqlite=new DatabaseSync(":memory:");
+ // Keep the SQL window deterministic, even if CI runs across a minute boundary.
+ sqlite.function("unixepoch",()=>1800000000);
  t.after(()=>sqlite.close());
  sqlite.exec(readFileSync(new URL("../migrations/0001_practice.sql",import.meta.url),"utf8"));
  if(withQuota)sqlite.exec(readFileSync(new URL("../migrations/0002_practice_rate_limits.sql",import.meta.url),"utf8"));
