@@ -1,2 +1,6 @@
 import {start} from "./_google.js";
-export const onRequestGet=({request,env})=>start(request,env);
+import {authorizeAuthRequest} from "./_quota.js";
+export async function onRequestGet({request,env}){
+  const denial=await authorizeAuthRequest(request,env,"start");
+  return denial||start(request,env);
+}
