@@ -1,5 +1,5 @@
 // Public readiness probe. No user details or secrets are returned.
-export function onRequestGet({env}) {
+export function onRequestGet({env,request}) {
   return Response.json({
     service: "kinetic-practice-api",
     status: "ok",
@@ -7,6 +7,14 @@ export function onRequestGet({env}) {
     apiRevision: "practice-quota-v1",
     quotaRequired: true,
     database: env.DB ? "bound" : "not-configured",
+    customerAuth: {
+      revision: "google-readiness-v1",
+      enabled: env.CUSTOMER_AUTH_ENABLED === "true",
+      clientIdConfigured: Boolean(env.GOOGLE_CLIENT_ID),
+      clientSecretConfigured: Boolean(env.GOOGLE_CLIENT_SECRET),
+      originMatches: Boolean(request && env.CUSTOMER_AUTH_ORIGIN === new URL(request.url).origin),
+      databaseBound: Boolean(env.DB)
+    },
     bookingsEnabled: Boolean(env.DB && env.DEMO_API_ENABLED === "true" && typeof env.DEMO_API_KEY === "string" && env.DEMO_API_KEY.length >= 32)
   }, {headers: {"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
 }
