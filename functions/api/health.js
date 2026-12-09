@@ -8,10 +8,10 @@ export function onRequestGet({env,request}) {
     quotaRequired: true,
     database: env.DB ? "bound" : "not-configured",
     customerAuth: {
-      revision: "google-readiness-v2",
+      revision: "google-readiness-v3",
       flagPresent: env.CUSTOMER_AUTH_ENABLED !== undefined,
       flagHasWhitespace: typeof env.CUSTOMER_AUTH_ENABLED === "string" && env.CUSTOMER_AUTH_ENABLED !== env.CUSTOMER_AUTH_ENABLED.trim(),
-      enabled: env.CUSTOMER_AUTH_ENABLED === "true",
+      enabled: typeof env.CUSTOMER_AUTH_ENABLED === "string" && env.CUSTOMER_AUTH_ENABLED.trim() === "true",
       clientIdConfigured: Boolean(env.GOOGLE_CLIENT_ID),
       clientSecretConfigured: Boolean(env.GOOGLE_CLIENT_SECRET),
       originMatches: Boolean(request && env.CUSTOMER_AUTH_ORIGIN === new URL(request.url).origin),
