@@ -8,6 +8,13 @@ test("Google login fails closed unless configured for the exact origin",async()=
  assert.equal((await start(new Request(origin+"/api/customer/start"),{})).status,503);
  assert.equal((await start(new Request("https://other.example/api/customer/start"),env)).status,503);
 });
+test("Google login tolerates surrounding whitespace only and still fails closed",async()=>{
+ const request=new Request(origin+"/api/customer/start");
+ assert.equal((await start(request,{...env,CUSTOMER_AUTH_ENABLED:" true\n"})).status,303);
+ for(const value of [" false\n","",undefined,"TRUE","tr ue",true]){
+  assert.equal((await start(request,{...env,CUSTOMER_AUTH_ENABLED:value})).status,503);
+ }
+});
 test("Google authorization uses PKCE and unique state, nonce and secure transient cookie",async()=>{
  const r=await start(new Request(origin+"/api/customer/start"),env);
  assert.equal(r.status,303);const u=new URL(r.headers.get("Location"));
