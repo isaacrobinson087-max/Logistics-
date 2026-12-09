@@ -50,20 +50,25 @@ export async function verifyGoogleIdToken(jwt,clientId,nonce,fetcher=fetch,now=M
 }
 export async function callback(request,env,fetcher=fetch){
  const c=config(request,env);if(!c)return json({error:"Customer sign-in unavailable"},503);
- const fail=()=>redirect("/api/customer?login=failed",[clear()]);
+ const fail=(reason="")=>redirect("/api/customer?login=failed"+(reason?"&reason="+reason:""),[clear()]);
  const tx=transaction(request),q=new URL(request.url).searchParams;
- if(!tx||q.has("error")||q.getAll("state").length!==1||q.get("state")!==tx.state||q.getAll("code").length!==1||!q.get("code")||q.get("code").length>4096)return fail();
+ if(q.has("error"))return fail("provider");
+ if(!tx||q.getAll("state").length!==1||q.get("state")!==tx.state||q.getAll("code").length!==1||!q.get("code")||q.get("code").length>4096)return fail();
+ let stage="exchange";
  try{
  const response=await fetcher(TOKEN,{method:"POST",redirect:"error",signal:AbortSignal.timeout(8000),headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.id,client_secret:c.secret,code:q.get("code"),code_verifier:tx.verifier,redirect_uri:c.redirectUri,grant_type:"authorization_code"})});
- if(!response.ok)return fail();
+ if(!response.ok)return fail("exchange");
  const data=await response.json();
+ stage="identity";
  const identity=await verifyGoogleIdToken(data.id_token,c.id,tx.nonce,fetcher);
+ stage="account";
  const now=Math.floor(Date.now()/1000);
  const account=await c.db.prepare("INSERT INTO customer_accounts (id,identity_provider,identity_subject,email,created_at) VALUES (?,'google',?,?,?) ON CONFLICT(identity_provider,identity_subject) DO UPDATE SET email=excluded.email WHERE customer_accounts.state='active' RETURNING id,state").bind(crypto.randomUUID(),identity.subject,identity.email,now).first();
- if(!account||account.state!=="active")return fail();
+ if(!account||account.state!=="active")return fail("account");
+ stage="session";
  const session=await createCustomerSession(c.db,account.id,now);
  await revokeCustomerSession(c.db,readSessionCookie(request));
  return redirect("/api/customer",[clear(),session.cookie]);
- }catch{return fail();}
+ }catch{return fail(stage);}
 }
 export {secureHeaders,json,redirect,config};
