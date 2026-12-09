@@ -50,3 +50,22 @@ test("cross-origin logout is refused without touching database",async()=>{
  const r=await logout({request:new Request(origin+"/api/customer/logout",{method:"POST",headers:{Origin:"https://evil.invalid"}}),env});
  assert.equal(r.status,403);
 });
+
+test("Google credential whitespace is removed before authorization and token exchange",async()=>{
+ const configured={...env,GOOGLE_CLIENT_ID:" test-client\n",GOOGLE_CLIENT_SECRET:" test-secret\n"};
+ const r=await start(new Request(origin+"/api/customer/start"),configured);
+ assert.equal(r.status,303);
+ const u=new URL(r.headers.get("Location"));
+ assert.equal(u.searchParams.get("client_id"),env.GOOGLE_CLIENT_ID);
+ const tx=r.headers.get("Set-Cookie").split(";")[0];
+ let exchanged=false;
+ const failure=await callback(new Request(origin+"/api/customer/callback?state="+u.searchParams.get("state")+"&code=abc",{headers:{Cookie:tx}}),configured,async(url,opts)=>{
+  exchanged=true;
+  assert.equal(opts.body.get("client_id"),env.GOOGLE_CLIENT_ID);
+  assert.equal(opts.body.get("client_secret"),env.GOOGLE_CLIENT_SECRET);
+  return Response.json({error:"invalid_client",error_description:"not for public display"},{status:401});
+ });
+ assert.ok(exchanged);
+ assert.equal(failure.headers.get("Location"),"/api/customer?login=failed&reason=exchange");
+ assert.equal((await start(new Request(origin+"/api/customer/start"),{...env,GOOGLE_CLIENT_SECRET:" \n"})).status,503);
+});
