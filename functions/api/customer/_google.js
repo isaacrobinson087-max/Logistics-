@@ -12,9 +12,12 @@ const json=(data,status=200)=>Response.json(data,{status,headers:secureHeaders})
 function redirect(location,cookies=[]){const headers=new Headers({...secureHeaders,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers});}
 function config(request,env){
  if((typeof env.CUSTOMER_AUTH_ENABLED!=="string"||env.CUSTOMER_AUTH_ENABLED.trim()!=="true")||!env.DB||!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.CUSTOMER_AUTH_ORIGIN)return null;
+ const id=typeof env.GOOGLE_CLIENT_ID==="string"?env.GOOGLE_CLIENT_ID.trim():"";
+ const secret=typeof env.GOOGLE_CLIENT_SECRET==="string"?env.GOOGLE_CLIENT_SECRET.trim():"";
+ if(!id||!secret)return null;
  const origin=env.CUSTOMER_AUTH_ORIGIN;
  try{const u=new URL(origin);if(u.protocol!=="https:"||u.origin!==origin||new URL(request.url).origin!==origin)return null;}catch{return null;}
- return {origin,id:env.GOOGLE_CLIENT_ID,secret:env.GOOGLE_CLIENT_SECRET,db:env.DB,redirectUri:origin+"/api/customer/callback"};
+ return {origin,id,secret,db:env.DB,redirectUri:origin+"/api/customer/callback"};
 }
 export async function start(request,env){
  const c=config(request,env);if(!c)return json({error:"Customer sign-in unavailable"},503);
@@ -57,7 +60,12 @@ export async function callback(request,env,fetcher=fetch){
  let stage="exchange";
  try{
  const response=await fetcher(TOKEN,{method:"POST",redirect:"error",signal:AbortSignal.timeout(8000),headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.id,client_secret:c.secret,code:q.get("code"),code_verifier:tx.verifier,redirect_uri:c.redirectUri,grant_type:"authorization_code"})});
- if(!response.ok)return fail("exchange");
+ if(!response.ok){
+  let providerCode="other";
+  try{const error=(await response.json()).error;if(["invalid_client","invalid_grant","invalid_request","unauthorized_client","redirect_uri_mismatch","temporarily_unavailable","server_error"].includes(error))providerCode=error;}catch{}
+  console.warn("KINETIC OAuth token exchange rejected",{status:response.status,providerCode});
+  return fail("exchange");
+ }
  const data=await response.json();
  stage="identity";
  const identity=await verifyGoogleIdToken(data.id_token,c.id,tx.nonce,fetcher);
@@ -69,6 +77,6 @@ export async function callback(request,env,fetcher=fetch){
  const session=await createCustomerSession(c.db,account.id,now);
  await revokeCustomerSession(c.db,readSessionCookie(request));
  return redirect("/api/customer",[clear(),session.cookie]);
- }catch{return fail(stage);}
+ }catch{if(stage==="exchange")console.warn("KINETIC OAuth token exchange request failed");return fail(stage);}
 }
 export {secureHeaders,json,redirect,config};
