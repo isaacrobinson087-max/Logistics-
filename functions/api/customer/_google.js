@@ -11,7 +11,7 @@ const clear=()=>cookie("",0);
 const json=(data,status=200)=>Response.json(data,{status,headers:secureHeaders});
 function redirect(location,cookies=[]){const headers=new Headers({...secureHeaders,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers});}
 function config(request,env){
- if(env.CUSTOMER_AUTH_ENABLED!=="true"||!env.DB||!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.CUSTOMER_AUTH_ORIGIN)return null;
+ if((typeof env.CUSTOMER_AUTH_ENABLED!=="string"||env.CUSTOMER_AUTH_ENABLED.trim()!=="true")||!env.DB||!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.CUSTOMER_AUTH_ORIGIN)return null;
  const origin=env.CUSTOMER_AUTH_ORIGIN;
  try{const u=new URL(origin);if(u.protocol!=="https:"||u.origin!==origin||new URL(request.url).origin!==origin)return null;}catch{return null;}
  return {origin,id:env.GOOGLE_CLIENT_ID,secret:env.GOOGLE_CLIENT_SECRET,db:env.DB,redirectUri:origin+"/api/customer/callback"};
