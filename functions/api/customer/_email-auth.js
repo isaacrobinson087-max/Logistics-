@@ -10,7 +10,7 @@ const cookie=(value,age=TTL)=>COOKIE+"="+value+"; Path=/; Secure; HttpOnly; Same
 const validToken=t=>typeof t==="string"&&/^[a-f0-9]{64}$/.test(t);
 const now=()=>Math.floor(Date.now()/1000);
 export const normalizeEmail=s=>typeof s==="string"?s.trim().toLowerCase():"";
-export const validPassword=s=>typeof s==="string"&&s.length>=15&&s.length<=128;
+export const validPassword=s=>typeof s==="string"&&s.length>=4&&s.length<=128;
 export function emailPilotConfigured(request,env){
  return env.CUSTOMER_EMAIL_AUTH_ENABLED?.trim()==="true"&&!!env.DB&&brevoConfigured(env)&&new URL(request.url).protocol==="https:"&&new URL(request.url).origin===env.CUSTOMER_AUTH_ORIGIN;
 }
@@ -49,7 +49,7 @@ const lookup=(db,email)=>db.prepare("SELECT a.id,a.state,p.password_hash FROM cu
 export async function beginEmailChallenge(request,env,{purpose,email,password},send=sendCustomerCode){
  const db=env.DB,t=now();email=normalizeEmail(email);
  if(!["register","login","reset"].includes(purpose)||!pilotEmailAllowed(env,email))return {error:"Use the verified pilot email address."};
- if(purpose!=="reset"&&!validPassword(password))return {error:"Use a password of 15 to 128 characters."};
+ if(purpose!=="reset"&&!validPassword(password))return {error:"Use a password of 4 to 128 characters."};
  // Hard daily cap protects Brevo credits; separate cap limits expensive password work.
  if(!await quota(db,"begin-quarter-hour",900,6,t)||!await quota(db,"begin-day",86400,30,t))return {error:"Too many requests. Try again later."};
  const account=await lookup(db,email);
@@ -79,7 +79,7 @@ export async function finishEmailChallenge(request,env,{code,password}){
  const id=await digest(token);
  const challenge=await db.prepare("UPDATE customer_email_challenges SET attempts=attempts+1 WHERE token_hash=? AND expires_at>? AND attempts<5 RETURNING purpose,email,customer_id,password_hash").bind(id,t).first();
  if(!challenge||!pilotEmailAllowed(env,challenge.email))return {error:"Code expired or too many attempts. Start again."};
- if(challenge.purpose==="reset"&&!validPassword(password))return {error:"Use a new password of 15 to 128 characters."};
+ if(challenge.purpose==="reset"&&!validPassword(password))return {error:"Use a new password of 4 to 128 characters."};
  // DELETE RETURNING is the atomic one-time claim; parallel requests cannot both succeed.
  const consumed=await db.prepare("DELETE FROM customer_email_challenges WHERE token_hash=? AND code_mac=? AND expires_at>? RETURNING token_hash").bind(id,await codeMac(token,code),t).first();
  if(!consumed)return {error:"Incorrect or expired code."};
