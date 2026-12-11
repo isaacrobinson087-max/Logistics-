@@ -1,8 +1,9 @@
+import {sameOriginForm} from "./_form-security.js";
 import {emailPilotConfigured,beginEmailChallenge,finishEmailChallenge} from "./_email-auth.js";
 import {resolveCustomerSession,readSessionCookie} from "../_customer-session.js";
 import {secureHeaders,redirect} from "./_google.js";
 const path="/api/customer/email";
-const headers={...secureHeaders,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
+const headers={...secureHeaders,"Referrer-Policy":"same-origin","Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
 const page=(content,status=200)=>new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KINETIC | Account</title><style>body{font:16px system-ui,sans-serif;background:#f5f5f3;color:#181818;margin:0}main{max-width:400px;margin:8vh auto;padding:28px;background:white}h1{letter-spacing:.08em}label{display:block;margin:16px 0}input,button{box-sizing:border-box;display:block;width:100%;padding:12px;margin-top:6px;font:inherit}button{background:#181818;color:white;border:0;cursor:pointer}a{color:#181818}nav a{display:inline-block;margin:12px 12px 0 0}p{line-height:1.5}</style><main><a href="/#/account">← KINETIC website</a><h1>KINETIC.</h1>'+content+'</main></html>',{status,headers});
 const links='<nav><a href="'+path+'">Sign in</a><a href="'+path+'?mode=register">Create account</a><a href="'+path+'?mode=reset">Forgot password?</a></nav>';
 const emailField='<label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>';
@@ -28,7 +29,7 @@ export async function onRequestGet({request,env}){
 }
 export async function onRequestPost({request,env}){
  if(!emailPilotConfigured(request,env))return unavailable();
- if(request.headers.get("Origin")!==new URL(request.url).origin)return page("<h2>Forbidden</h2>",403);
+ if(!sameOriginForm(request))return page('<h2>Form could not be verified</h2><p>Open the account page again and retry.</p>'+links,403);
  if(!(request.headers.get("Content-Type")||"").startsWith("application/x-www-form-urlencoded"))return page("<h2>Invalid request</h2>",400);
  try{
   const reader=request.body?.getReader();if(!reader)return page("<h2>Invalid request</h2>",400);
