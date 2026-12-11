@@ -6,7 +6,7 @@ import {emailPilotConfigured,hashPassword,passwordMatches,generateCode,codeMac,b
 import {onRequestGet,onRequestPost} from "../functions/api/customer/email.js";
 import {sameOriginForm} from "../functions/api/customer/_form-security.js";
 import {resolveCustomerSession,readSessionCookie} from "../functions/api/_customer-session.js";
-const origin="https://kinetic.example",email="owner@example.invalid",password="a strong test password",newPassword="a different test password";
+const origin="https://kinetic.example",email="owner@example.invalid",password="Demo",newPassword="Test";
 function setup(){
  const sqlite=new DatabaseSync(":memory:");
  for(const name of ["0003_customer_accounts.sql","0005_customer_email_auth.sql"])sqlite.exec(readFileSync(new URL("../migrations/"+name,import.meta.url),"utf8"));
@@ -74,4 +74,9 @@ test("browser forms keep same-origin referrer policy and accept legitimate null 
   const request=post(headers);assert.equal(sameOriginForm(request),false);
   assert.equal((await onRequestPost({request,env})).status,403);
  }
+});
+
+test("owner-only demo rejects passwords shorter than four characters",async()=>{
+ await assert.rejects(hashPassword("abc"));
+ assert.equal(await passwordMatches("1234",await hashPassword("1234")),true);
 });
