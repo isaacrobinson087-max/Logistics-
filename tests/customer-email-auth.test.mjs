@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
 import {readFileSync} from "node:fs";
 import {emailPilotConfigured,hashPassword,passwordMatches,generateCode,codeMac,beginEmailChallenge,finishEmailChallenge} from "../functions/api/customer/_email-auth.js";
-import {onRequestPost} from "../functions/api/customer/email.js";
+import {onRequestGet,onRequestPost} from "../functions/api/customer/email.js";
+import {sameOriginForm} from "../functions/api/customer/_form-security.js";
 import {resolveCustomerSession,readSessionCookie} from "../functions/api/_customer-session.js";
 const origin="https://kinetic.example",email="owner@example.invalid",password="a strong test password",newPassword="a different test password";
 function setup(){
@@ -57,4 +58,20 @@ test("unapproved recipient, expiration, attempt limit, and cross-origin forms fa
  assert.ok((await finishEmailChallenge(req(second.cookie),env,{code})).error);
  const denied=await onRequestPost({request:new Request(origin+"/api/customer/email",{method:"POST",headers:{Origin:"https://wrong.example"}}),env});
  assert.equal(denied.status,403);
+});
+
+test("browser forms keep same-origin referrer policy and accept legitimate null Origin only with same-origin metadata",async()=>{
+ const {env}=setup();
+ const page=await onRequestGet({request:req(),env});
+ assert.equal(page.headers.get("Referrer-Policy"),"same-origin");
+ const post=(headers)=>new Request(origin+"/api/customer/email",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",...headers},body:"action=register&email=wrong%40example.invalid"});
+ for(const headers of [{Origin:origin},{"Origin":"null","Sec-Fetch-Site":"same-origin"},{"Sec-Fetch-Site":"same-origin"}]){
+  const request=post(headers);assert.equal(sameOriginForm(request),true);
+  const response=await onRequestPost({request,env});
+  assert.equal(response.status,200);assert.match(await response.text(),/Use the verified pilot email address/);
+ }
+ for(const headers of [{},{Origin:"null"},{Origin:"https://evil.invalid","Sec-Fetch-Site":"same-origin"},{Origin:origin,"Sec-Fetch-Site":"cross-site"},{Origin:"null","Sec-Fetch-Site":"same-site"},{Origin:"null","Sec-Fetch-Site":"none"}]){
+  const request=post(headers);assert.equal(sameOriginForm(request),false);
+  assert.equal((await onRequestPost({request,env})).status,403);
+ }
 });
