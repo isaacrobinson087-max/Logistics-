@@ -1,0 +1,76 @@
+/* V6 approved visuals: scoped presentation, no API changes. */
+:root{--v6-text:#faeee8;--v6-soft:#e0c9c0;--v6-gold:#e2b17e;--v6-red:#a52031;--v6-x:50%;--v6-y:40%}
+html{background:#13080c}
+body{isolation:isolate;background:#13080c;color:var(--v6-text);overflow-x:clip}
+.v6-atmosphere,.v6-pointer{position:fixed;inset:0;pointer-events:none;z-index:-2;overflow:hidden}
+.v6-atmosphere::before{content:"";position:absolute;inset:-13%;background:#19090e url("assets/v6-atmosphere.webp") center/cover no-repeat;animation:v6-flow 26s ease-in-out infinite alternate;will-change:transform}
+.v6-atmosphere::after{content:"";position:absolute;inset:-18%;background:radial-gradient(ellipse at 18% 73%,#d4a26840,transparent 32%),radial-gradient(ellipse at 77% 28%,#a5203155,transparent 44%);animation:v6-gold 22s ease-in-out infinite alternate}
+.v6-pointer{z-index:-1;background:radial-gradient(360px circle at var(--v6-x) var(--v6-y),#e5ae762c,transparent 70%)}
+@keyframes v6-flow{from{transform:translate(-3%,-2%) scale(1.03)}to{transform:translate(4%,4%) scale(1.13) rotate(-2deg)}}
+@keyframes v6-gold{to{transform:translate(9%,-6%) rotate(8deg)}}
+.header,.header.is-light,.header.is-solid{color:#f9ece6;background:#180b11dc;border-color:#e6b49b30;backdrop-filter:blur(16px)}
+.header .brand-type{animation:v6-brand 7s ease-in-out infinite}
+@keyframes v6-brand{50%{color:#efbd8c;text-shadow:0 0 16px #c16d4844}}
+.mobile-nav{background:linear-gradient(135deg,#1b0c12,#41101c)}
+#page-home .kinetic-intro[data-scroll-animate],#page-home .kinetic-intro .kinetic-scene-sticky,#page-home .kinetic-visibility{background:transparent!important;color:var(--v6-text)}
+#page-home .kinetic-intro .kinetic-scene-sticky::before,#page-home .kinetic-visibility::before{display:none!important}
+#page-home .kinetic-intro .kinetic-section-top,#page-home .kinetic-intro-text,#page-home .kinetic-intro-text h2,#page-home .kinetic-visibility .kinetic-section-top,#page-home .kinetic-visibility-copy h2{color:var(--v6-text)!important}
+#page-home .kinetic-intro .kinetic-kicker,#page-home .kinetic-visibility .kinetic-kicker{color:var(--v6-gold)!important}
+#page-home .kinetic-intro-text>p,#page-home .kinetic-visibility-copy>p{color:var(--v6-soft)!important}
+#page-home .kinetic-inline-link{color:var(--v6-text);border-color:#dfa572}
+#page-home .kinetic-movement[data-scroll-animate]{background:linear-gradient(0deg,#1a090d8f,transparent 80%),url("assets/v6-road.webp") center/cover no-repeat!important}
+#page-home .kinetic-movement .kinetic-movement-image::after{background:linear-gradient(90deg,#17090dc4,#19090e10 85%),linear-gradient(0deg,#18090dc9,transparent 70%)}
+#page-home .kinetic-movement .kinetic-movement-image img{object-fit:cover}
+#page-home .kinetic-timeline{background:#1b0c13d9!important;border:1px solid #d9a56b55!important;color:var(--v6-text)!important}
+#page-home .kinetic-timeline :is(strong,small,p,span){color:inherit}
+#page-about .about-chapter,#page-about .about-promise{background:transparent!important;color:var(--v6-text)!important}
+#page-about .about-chapter-light::before{display:none}
+#page-about .about-chapter-copy :is(h2,p),#page-about .about-overline{color:var(--v6-text)!important}
+#page-about .about-chapter-copy .about-kicker{color:var(--v6-gold)!important}
+#page-book .book-page{background:transparent;color:var(--v6-text);position:relative;isolation:isolate}
+#page-book .book-page::before{content:"";position:absolute;inset:0 0 auto;height:85svh;z-index:-1;background:linear-gradient(90deg,#17090de8,#16080b70),url("assets/v6-booking.jpg") 65% center/cover;mask-image:linear-gradient(black 45%,transparent)}
+#page-book .book-title>p:last-child,#page-book .feedback,#page-book .muted{color:var(--v6-soft)}
+#page-book .booking-grid{border-color:#d9a56b55;gap:clamp(20px,3vw,55px)}
+#page-book :is(.minimal-form,.track-lookup){background:#210e16d9;border:1px solid #d9a56b55;border-radius:20px;padding:clamp(20px,3vw,36px);box-shadow:0 20px 55px #08040766;backdrop-filter:blur(12px)}
+#page-book :is(.minimal-form,.track-lookup) input{border:1px solid #d9a56b55;border-radius:8px;background:#0c050b77;color:#fff;padding:14px}
+#page-book input::placeholder{color:#bca9a2}
+#page-book input:focus{border-color:#efb779}
+#page-book .track-results{border-color:#d9a56b55}
+#page-book .form-heading span{background:#a52031}
+#page-book .action-outline,#page-book .action-dark,.v6-button{color:#fff;background:#a52031;border:1px solid #d9a56b66;border-radius:999px;transition:transform .25s,background .25s}
+#page-book .action:hover,.v6-button:hover{background:#c12d40;transform:translateY(-3px)}
+#page-book .tracking-visual{border-radius:12px}
+#page-contact .contact-hero,#page-account .account-page{background:transparent;color:var(--v6-text)}
+#page-account .account-copy,#page-account .account-options p{color:var(--v6-soft)}
+#page-account .action-outline{border-color:#d9a56b;color:var(--v6-text)}
+/* Keep staff tables readable; no change to their behavior. */
+#page-ops,#page-rider{color:#171719}
+.footer{background:#160a10}
+.v6-road{min-height:72svh;display:grid;align-items:end;padding:clamp(30px,7vw,100px);position:relative;isolation:isolate;overflow:hidden}
+.v6-road::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#16090dd9,#16090d10 75%),url("assets/v6-road.webp") center/cover;mask-image:linear-gradient(transparent,black 16%,black 78%,transparent);animation:v6-road 17s ease-in-out infinite alternate}
+@keyframes v6-road{from{transform:scale(1.02) translateX(-1%)}to{transform:scale(1.10) translateX(1%)}}
+.v6-kicker{letter-spacing:.21em;font-size:11px;color:var(--v6-gold);font-weight:700}
+.v6-road h2,.v6-service-copy h1,.v6-service-road h2,.v6-service-details h2{font-size:clamp(48px,7.2vw,112px);line-height:.96;letter-spacing:-.055em;font-weight:500;margin:20px 0 28px}
+.v6-service-copy h1 em{font-family:Georgia,serif;color:var(--v6-gold);font-weight:400}
+.v6-road-caption{max-width:700px;padding-bottom:6vh}
+.v6-service-hero{min-height:100svh;display:grid;grid-template-columns:.85fr 1.15fr;align-items:center;gap:clamp(22px,5vw,80px);padding:145px 7vw 70px}
+.v6-service-copy>p:not(.v6-kicker),.v6-service-list p{color:var(--v6-soft);line-height:1.65;max-width:530px;font-size:17px}
+.v6-service-copy .action{margin-top:20px}
+.v6-courier-stage{margin:0;position:relative;border-radius:22px;overflow:hidden;box-shadow:0 25px 70px #0006;border:1px solid #d9a56b35}
+.v6-courier-loop{width:100%;aspect-ratio:16/9;object-fit:cover}
+.v6-courier-stage figcaption{position:absolute;bottom:0;left:0;right:0;padding:20px;background:linear-gradient(transparent,#15080cdc);font-size:10px;letter-spacing:.16em}
+.v6-service-road{min-height:clamp(340px,54vw,700px);position:relative;isolation:isolate;overflow:hidden;display:grid;align-items:end;padding:5vw 7vw}
+.v6-service-road::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,#e49b6938,transparent 60%);mask-image:linear-gradient(transparent,black,transparent)}
+.v6-truck-traverse{position:absolute;inset:5% 0 20%;display:flex;align-items:center;justify-content:center;z-index:-1;pointer-events:none}
+.v6-truck-traverse img{width:min(76vw,900px);height:auto;max-height:100%;object-fit:contain;animation:v6-traverse 12s ease-in-out infinite alternate;filter:drop-shadow(0 25px 22px #0008)}
+@keyframes v6-traverse{from{transform:translateX(-12%) scale(.91)}to{transform:translateX(12%) scale(1.02)}}
+.v6-service-road h2{font-size:clamp(36px,5vw,74px)}
+.v6-service-details{display:grid;grid-template-columns:1fr 1fr;gap:7vw;padding:80px 7vw 120px}
+.v6-service-details h2{font-size:clamp(40px,5vw,80px)}
+.v6-service-list article{border-top:1px solid #d9a56b55;padding:20px 0}
+.v6-service-list article>span{color:var(--v6-gold);font-size:11px}
+.v6-service-list h3{font-size:26px;margin:8px 0}
+.v6-motion-toggle{position:fixed;z-index:155;bottom:15px;right:15px;color:var(--v6-text);background:#1a0b13ed;border:1px solid #d9a56b70;border-radius:999px;padding:11px 15px;font:12px var(--sans)}
+html.v6-paused .v6-atmosphere::before,html.v6-paused .v6-atmosphere::after,html.v6-paused .v6-road::before,html.v6-paused .v6-truck-traverse img,html.v6-paused .header .brand-type{animation-play-state:paused!important}
+@media(max-width:800px){.v6-service-hero,.v6-service-details{grid-template-columns:1fr;gap:28px}.v6-service-hero{padding:110px 7vw 45px;min-height:auto}.v6-service-details{padding:45px 7vw 85px}.v6-road{min-height:62svh}.v6-road::before{background-position:65% center}.v6-pointer{display:none}.v6-truck-traverse img{width:90vw}.v6-service-road{min-height:370px}}
+@media(prefers-reduced-motion:reduce){.v6-atmosphere::before,.v6-atmosphere::after,.v6-road::before,.v6-truck-traverse img,.header .brand-type{animation:none!important}.v6-pointer{display:none}}

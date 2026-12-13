@@ -10,8 +10,10 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="scroll-hero.css" />
   <link rel="stylesheet" href="about-story.css" />
+  <link rel="stylesheet" href="v6-visual.css" />
 </head>
 <body>
+<div class="v6-atmosphere" aria-hidden="true"></div><div class="v6-pointer" aria-hidden="true"></div>
 <a class="skip-to-content" href="#main-content">Skip to main content</a>
 <header class="header" id="header">
   <a class="brand" href="#/home" aria-label="KINETIC home">
@@ -21,6 +23,7 @@
   <nav class="nav" id="desktop-nav" aria-label="Main navigation">
     <a href="#/home" data-page-link="home">Home</a>
     <a href="#/about" data-page-link="about">About</a>
+    <a href="#/services" data-page-link="services">Services</a>
     <a href="#/book" data-page-link="book">Book &amp; Track</a>
     <a href="#/contact" data-page-link="contact">Contact</a>
   </nav>
@@ -30,6 +33,7 @@
 <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" hidden>
   <a href="#/home" data-page-link="home">Home <span>01</span></a>
   <a href="#/about" data-page-link="about">About <span>02</span></a>
+  <a href="#/services" data-page-link="services">Services <span>03</span></a>
   <a href="#/book" data-page-link="book">Book &amp; Track <span>03</span></a>
   <a href="#/contact" data-page-link="contact">Contact <span>04</span></a>
   <a href="#/account" data-page-link="account">Account <span>05</span></a>
@@ -53,6 +57,7 @@
       </div>
     </section>
 
+    <section class="v6-road" aria-label="The journey continues"><div class="v6-road-caption"><p class="v6-kicker">THE JOURNEY CONTINUES</p><h2>On the road.</h2><a href="#/services" class="action v6-button">Explore services ↗</a></div></section>
     <section class="kinetic-intro" id="home-next" data-scroll-animate aria-labelledby="intro-title">
       <div class="kinetic-scene-sticky">
       <div class="kinetic-section-top"><span class="motion-section-label motion-label-left">01 / THE IDEA</span><span class="motion-section-label motion-label-right">BEAUTIFUL OUTSIDE. USEFUL INSIDE.</span></div>
@@ -73,7 +78,7 @@
     <section class="kinetic-movement" data-scroll-animate aria-labelledby="movement-title">
       <div class="kinetic-scene-sticky">
       <div class="kinetic-movement-image">
-        <img src="assets/arrival.jpg" alt="Delivery truck arriving for its next assignment" loading="lazy">
+        <img src="assets/v6-road.webp" alt="Photorealistic freight truck carrying a red container at sunset" loading="lazy">
       </div>
       <div class="kinetic-movement-copy">
         <p class="kinetic-kicker">02 / THE MOVEMENT</p>
@@ -94,7 +99,7 @@
           <p class="kinetic-kicker">KNOW THE NEXT STEP</p>
           <h2 id="visibility-title">Every delivery.<br><em>A clearer picture.</em></h2>
           <p>A simple booking reference and a meaningful progress timeline can reduce guesswork for customers and teams.</p>
-          <a class="kinetic-inline-link" href="#/book">Explore Book &amp; Track <span aria-hidden="true">↗</span></a>
+          <a class="kinetic-inline-link" href="#/book">Follow the rider / Book &amp; Track <span aria-hidden="true">↗</span></a>
         </div>
         <div class="kinetic-timeline" data-reveal role="group" aria-label="Illustrative delivery progress">
           <div class="kinetic-timeline-head"><span>DELIVERY JOURNEY</span><span>CONCEPT PREVIEW</span></div>
@@ -174,6 +179,14 @@
 </section>
 </div>
 
+<div class="route" id="page-services" hidden>
+<section class="v6-service-hero">
+  <div class="v6-service-copy"><p class="v6-kicker">KINETIC / SERVICES</p><h1>Handled<br><em>with care.</em></h1><p>From the first pickup to the final handover, every stage is part of one connected journey.</p><a href="#/book" class="action v6-button">Book a delivery ↗</a></div>
+  <figure class="v6-courier-stage"><img class="v6-courier-loop" src="assets/v6-courier-still.webp" data-motion="assets/v6-courier-motion.webp" data-still="assets/v6-courier-still.webp" alt="KINETIC courier tossing and catching a parcel"><figcaption>THE HUMAN SIDE OF DELIVERY</figcaption></figure>
+</section>
+<section class="v6-service-road" aria-label="Transport connects every stage"><div class="v6-truck-traverse"><img src="assets/v6-truck.webp" alt="" loading="lazy"></div><div class="v6-service-road-copy"><p class="v6-kicker">ONE CONNECTED JOURNEY</p><h2>Moving with purpose.</h2></div></section>
+<section class="v6-service-details"><div><p class="v6-kicker">HOW IT WORKS</p><h2>From your hands<br>to their door.</h2></div><div class="v6-service-list"><article><span>01</span><h3>Pickup</h3><p>Request a collection and provide the delivery details.</p></article><article><span>02</span><h3>Dispatch</h3><p>See how the demonstration assigns a rider and updates the shipment.</p></article><article><span>03</span><h3>Delivery &amp; tracking</h3><p>Follow the status of a fictional parcel through its final handover.</p><a class="action v6-button" href="#/book">Book &amp; Track ↗</a></article></div></section>
+</div>
 <div class="route" id="page-book" hidden>
     <section class="book-page">
       <div class="page-number">03 / BOOK &amp; TRACK</div>
@@ -241,5 +254,7 @@
 <script src="app.js" defer></script>
 <script src="about-story.js" defer></script>
 <script src="scroll-hero.js" defer></script>
+<button class="v6-motion-toggle" type="button" aria-pressed="false">Pause ambient motion</button>
+<script src="v6-motion.js" defer></script>
 </body>
 </html>

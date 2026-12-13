@@ -31,11 +31,11 @@
   mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
   function showPage(){
     const raw=location.hash.replace(/^#\/?/,'').split(/[/?]/)[0];
-    activeRoute=['home','about','book','contact','account','ops','rider'].includes(raw)?raw:'home';
+    activeRoute=['home','about','services','book','contact','account','ops','rider'].includes(raw)?raw:'home';
     document.querySelectorAll('main>.route').forEach(el=>{el.hidden=el.id!=='page-'+activeRoute});
     document.querySelectorAll('[data-page-link]').forEach(el=>{if(el.dataset.pageLink===activeRoute)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
     closeMenu();
-    document.title=`KINETIC — ${{home:'Every move matters',about:'Our approach',book:'Book & Track',contact:'Contact',account:'Account access',ops:'Operations preview',rider:'Rider preview'}[activeRoute]}`;
+    document.title=`KINETIC — ${{home:'Every move matters',about:'Our approach',services:'Services',book:'Book & Track',contact:'Contact',account:'Account access',ops:'Operations preview',rider:'Rider preview'}[activeRoute]}`;
     window.scrollTo({top:0,behavior:'auto'});
     if(activeRoute==='book')renderTracking();
     if(activeRoute==='ops')renderOperations();
