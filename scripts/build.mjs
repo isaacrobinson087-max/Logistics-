@@ -1,4 +1,4 @@
-import { rm, mkdir, cp, copyFile, stat } from "node:fs/promises";
+import { readFile, writeFile, rm, mkdir, cp, copyFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -11,5 +11,8 @@ for (const filename of ["index.html", "styles.css", "app.js", "scroll-hero.css",
 }
 await cp(path.join(root, "assets"), path.join(output, "assets"), { recursive: true });
 
+const portal = (await readFile(path.join(root, 'index.html'), 'utf8')).replace(/href="#\/(home|book|services)"/g,'href="/#$1"');
+await writeFile(path.join(output,'portal.html'),portal);
+await cp(path.join(root,'experience'),output,{recursive:true});
 const html = await stat(path.join(output, "index.html"));
 console.log("Cloudflare Pages static output prepared in dist/ (" + html.size + "-byte entry page).");
