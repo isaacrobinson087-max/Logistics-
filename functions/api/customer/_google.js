@@ -44,14 +44,25 @@ export async function verifyGoogleIdToken(jwt,clientId,nonce,fetcher=fetch,now=M
  const parts=jwt.split(".");if(parts.length!==3)throw Error("invalid token");
  const [h,p,s]=parts;const header=JSON.parse(dec.decode(unb64(h)));const claims=JSON.parse(dec.decode(unb64(p)));
  if(header.alg!=="RS256"||typeof header.kid!=="string"||header.kid.length>256||header.crit!==undefined)throw Error("invalid token");
- const response=await fetcher(KEYS,{redirect:"error",signal:AbortSignal.timeout(8000)});
- if(!response.ok)throw Error("identity unavailable");
- const data=await response.json();
- const keys=Array.isArray(data.keys)?data.keys.filter(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig")):[];
- if(keys.length!==1)throw Error("invalid key");
- const key=await crypto.subtle.importKey("jwk",keys[0],{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
- if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,unb64(s),enc.encode(h+"."+p)))throw Error("invalid signature");
- if(!["https://accounts.google.com","accounts.google.com"].includes(claims.iss)||claims.aud!==clientId||(claims.azp!==undefined&&claims.azp!==clientId)||claims.nonce!==nonce||!Number.isInteger(claims.exp)||claims.exp<=now||!Number.isInteger(claims.iat)||claims.iat>now+60||claims.iat<now-900||typeof claims.sub!=="string"||!claims.sub||claims.sub.length>255||claims.email_verified!==true||typeof claims.email!=="string"||claims.email.length>320||!claims.email.includes("@"))throw Error("invalid identity");
+ let key;
+ for(let attempt=0;attempt<2&&!key;attempt++){
+  try{
+   const response=await fetcher(KEYS,{redirect:"manual",signal:AbortSignal.timeout(8000),headers:attempt?{"Cache-Control":"no-cache"}:{}});
+   if(!response.ok)continue;
+   const data=await response.json();
+   const keys=Array.isArray(data.keys)?data.keys.filter(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256")&&(!k.use||k.use==="sig")):[];
+   if(keys.length!==1)continue;
+   const {n,e}=keys[0];
+   try{key=await crypto.subtle.importKey("jwk",{kty:"RSA",n,e,alg:"RS256",ext:true},{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"])}
+   catch{throw Error("keyImport")}
+  }catch(error){if(error.message==="keyImport")throw error}
+ }
+ if(!key)throw Error("keys");
+ if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,unb64(s),enc.encode(h+"."+p)))throw Error("signature");
+ if(claims.aud!==clientId||(claims.azp!==undefined&&claims.azp!==clientId))throw Error("audience");
+ if(!nonce||claims.nonce!==nonce)throw Error("nonce");
+ if(!Number.isInteger(claims.exp)||claims.exp<=now||!Number.isInteger(claims.iat)||claims.iat>now+60||claims.iat<now-900)throw Error("clock");
+ if(!["https://accounts.google.com","accounts.google.com"].includes(claims.iss)||typeof claims.sub!=="string"||!claims.sub||claims.sub.length>255||claims.email_verified!==true||typeof claims.email!=="string"||claims.email.length>320||!claims.email.includes("@"))throw Error("invalid identity");
  return {subject:claims.sub,email:claims.email};
 }
 export async function callback(request,env,fetcher=fetch){
@@ -65,7 +76,7 @@ export async function callback(request,env,fetcher=fetch){
  if(!tx||q.getAll("state").length!==1||q.get("state")!==tx.state||q.getAll("code").length!==1||!q.get("code")||q.get("code").length>4096)return fail();
  let stage="exchange";
  try{
- const response=await fetcher(TOKEN,{method:"POST",redirect:"error",signal:AbortSignal.timeout(8000),headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.id,client_secret:c.secret,code:q.get("code"),code_verifier:tx.verifier,redirect_uri:c.redirectUri,grant_type:"authorization_code"})});
+ const response=await fetcher(TOKEN,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.id,client_secret:c.secret,code:q.get("code"),code_verifier:tx.verifier,redirect_uri:c.redirectUri,grant_type:"authorization_code"})});
  if(!response.ok){
   let providerCode="other";
   try{const error=(await response.json()).error;if(["invalid_client","invalid_grant","invalid_request","unauthorized_client","redirect_uri_mismatch","temporarily_unavailable","server_error"].includes(error))providerCode=error;}catch{}
@@ -77,7 +88,7 @@ export async function callback(request,env,fetcher=fetch){
  const identity=await verifyGoogleIdToken(data.id_token,c.id,tx.nonce,fetcher);
  stage="account";
  return await issueGoogleSession(request,c,identity,clear(name),fail);
- }catch{if(stage==="exchange")console.warn("KINETIC OAuth token exchange request failed");return fail(stage);}
+ }catch(error){return fail(stage==="identity"?failureReason(error):stage==="exchange"?"exchangeNetwork":stage);}
 }
 export {secureHeaders,json,redirect,config};
 
@@ -96,4 +107,9 @@ export async function issueGoogleSession(request,c,identity,clearCookie,fail){
 
  }catch{return fail("session")}
  }catch{return fail("account")}
+}
+
+export function failureReason(error){
+ const kind=error?.message;
+ return ["keys","keyImport","signature","nonce","audience","clock"].includes(kind)?kind:kind==="invalid identity"?"identity":"credential";
 }

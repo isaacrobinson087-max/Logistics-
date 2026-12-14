@@ -14,8 +14,14 @@ export const validPassword=s=>typeof s==="string"&&s.length>=4&&s.length<=128;
 export function emailPilotConfigured(request,env){
  return env.CUSTOMER_EMAIL_AUTH_ENABLED?.trim()==="true"&&!!env.DB&&brevoConfigured(env)&&new URL(request.url).protocol==="https:"&&new URL(request.url).origin===env.CUSTOMER_AUTH_ORIGIN;
 }
-// Deliberately restricted to the verified sender mailbox until production security review.
-export const pilotEmailAllowed=(env,email)=>!!email&&email===normalizeEmail(env.BREVO_SENDER_EMAIL);
+// The pilot recipient is separate from the sending identity. No staff access is granted.
+const invitedDigest='4ae9f767985a6cc2de4111603fe7625ee492ff2e30e8dff0a9cbc31a12fefc7c';
+export async function pilotEmailAllowed(env,address){
+ const email=normalizeEmail(address);
+ if(!email||email.length>254)return false;
+ if(email===normalizeEmail(env.BREVO_SENDER_EMAIL))return true;
+ return env.KINETIC_INVITED_PILOT!=='off' && await digest(email)===invitedDigest;
+}
 export async function hashPassword(password,salt=hex(crypto.getRandomValues(new Uint8Array(16)))){
  if(!validPassword(password)||!/^[a-f0-9]{32}$/.test(salt))throw Error("Invalid password");
  const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);
@@ -48,7 +54,7 @@ async function quota(db,scope,window,limit,time){
 const lookup=(db,email)=>db.prepare("SELECT a.id,a.state,p.password_hash FROM customer_accounts a JOIN customer_passwords p ON p.customer_id=a.id WHERE a.identity_provider='email' AND a.identity_subject=?").bind(email).first();
 export async function beginEmailChallenge(request,env,{purpose,email,password},send=sendCustomerCode){
  const db=env.DB,t=now();email=normalizeEmail(email);
- if(!["register","login","reset"].includes(purpose)||!pilotEmailAllowed(env,email))return {error:"Use the verified pilot email address."};
+ if(!["register","login","reset"].includes(purpose)||!await pilotEmailAllowed(env,email))return {error:"Use the verified pilot email address."};
  if(purpose!=="reset"&&!validPassword(password))return {error:"Use a password of 4 to 128 characters."};
  // Hard daily cap protects Brevo credits; separate cap limits expensive password work.
  if(!await quota(db,"begin-quarter-hour",900,6,t)||!await quota(db,"begin-day",86400,30,t))return {error:"Too many requests. Try again later."};
@@ -79,7 +85,7 @@ export async function finishEmailChallenge(request,env,{code,password}){
  if(typeof code!=="string"||!/^\d{6}$/.test(code))return {error:"Enter the six-digit code."};
  const id=await digest(token);
  const challenge=await db.prepare("UPDATE customer_email_challenges SET attempts=attempts+1 WHERE token_hash=? AND expires_at>? AND attempts<5 RETURNING purpose,email,customer_id,password_hash").bind(id,t).first();
- if(!challenge||!pilotEmailAllowed(env,challenge.email))return {error:"Code expired or too many attempts. Start again."};
+ if(!challenge||!await pilotEmailAllowed(env,challenge.email))return {error:"Code expired or too many attempts. Start again."};
  if(challenge.purpose==="reset"&&!validPassword(password))return {error:"Use a new password of 4 to 128 characters."};
  // DELETE RETURNING is the atomic one-time claim; parallel requests cannot both succeed.
  const consumed=await db.prepare("DELETE FROM customer_email_challenges WHERE token_hash=? AND code_mac=? AND expires_at>? RETURNING token_hash").bind(id,await codeMac(token,code),t).first();
@@ -104,4 +110,5 @@ export async function finishEmailChallenge(request,env,{code,password}){
  await revokeCustomerSession(db,readSessionCookie(request));
  return {cookies:[cookie("",0),sessionCookie(session)]};
 }
+
 

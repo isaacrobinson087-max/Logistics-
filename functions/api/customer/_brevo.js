@@ -11,7 +11,7 @@ export async function sendCustomerCode(env,{email,code,purpose},fetcher=fetch){
  const textContent=purposes[purpose]+". Your KINETIC verification code is "+code+". Do not share this code. If you did not request it, ignore this email.";
  let response;
  try{
-  response=await fetcher(endpoint,{method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),headers:{"api-key":env.BREVO_API_KEY.trim(),"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({sender:{name:"KINETIC Logistics",email:env.BREVO_SENDER_EMAIL.trim()},to:[{email}],subject,textContent})});
+  response=await fetcher(endpoint,{method:"POST",redirect:"manual",signal:AbortSignal.timeout(10000),headers:{"api-key":env.BREVO_API_KEY.trim(),"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({sender:{name:"KINETIC Logistics",email:env.BREVO_SENDER_EMAIL.trim()},to:[{email}],subject,textContent})});
  }catch{throw Error("Email unavailable");}
  if(response.status!==201)throw Error("Email unavailable");
  let result;
@@ -19,3 +19,4 @@ export async function sendCustomerCode(env,{email,code,purpose},fetcher=fetch){
  if(typeof result?.messageId!=="string"||!result.messageId)throw Error("Email unavailable");
  return {messageId:result.messageId};
 }
+

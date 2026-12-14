@@ -6,7 +6,7 @@ const request={email:"recipient@example.invalid",code:"012345",purpose:"login"};
 test("verification mail is sent only to the specified recipient through the fixed Brevo endpoint",async()=>{
  const result=await sendCustomerCode(env,request,async(url,opts)=>{
   assert.equal(url,"https://api.brevo.com/v3/smtp/email");
-  assert.equal(opts.method,"POST");assert.equal(opts.redirect,"error");
+  assert.equal(opts.method,"POST");assert.equal(opts.redirect,"manual");
   assert.equal(opts.headers["api-key"],"dummy-key");
   const body=JSON.parse(opts.body);
   assert.deepEqual(body.sender,{name:"KINETIC Logistics",email:"sender@example.invalid"});
@@ -32,3 +32,4 @@ test("provider failures and network errors never expose provider body or secrets
  await assert.rejects(sendCustomerCode(env,request,async()=>{throw Error("dummy-key")}),/^Error: Email unavailable$/);
  await assert.rejects(sendCustomerCode(env,request,async()=>Response.json({}, {status:201})),/^Error: Email unavailable$/);
 });
+

@@ -49,3 +49,11 @@ test('email rejection is a dedicated result, not the unchanged form',async()=>{
  const response=await emailPost({request,env:{...env,CUSTOMER_EMAIL_AUTH_ENABLED:'true',BREVO_API_KEY:'test',BREVO_SENDER_EMAIL:'sender@example.invalid'}});
  const html=await response.text();assert.match(html,/Code not sent/);assert.doesNotMatch(html,/<form/);
 });
+test('second Google page keeps the earlier pending popup transaction',async()=>{
+ const configured={...env,GOOGLE_CLIENT_ID:'123-test.apps.googleusercontent.com'};
+ const request=new Request(origin+'/api/customer');
+ const first=await onRequestGet({request,env:configured});
+ const cookie=first.headers.get('set-cookie').split(';')[0];
+ const next=await onRequestGet({request:new Request(request,{headers:{Cookie:cookie}}),env:configured});
+ assert.ok(next.headers.get('set-cookie').startsWith(cookie+'.'));
+});

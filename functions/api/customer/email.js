@@ -10,7 +10,7 @@ const emailField='<label>Email<input type="email" name="email" autocomplete="ema
 const passwordField=(fresh=false)=>'<label>'+(fresh?'New password':'Password')+'<input type="password" name="password" autocomplete="'+(fresh?'new-password':'current-password')+'" required minlength="4" maxlength="128"></label>';
 function startForm(mode,message=""){
  const title=mode==="register"?"Create account":mode==="reset"?"Forgot password?":"Sign in";
- return page(message+'<h2>'+title+'</h2><p>Only the verified pilot mailbox can receive a code. First time using a password? Choose Create account.</p>'+'<form method="post" action="'+path+'"><input type="hidden" name="action" value="'+mode+'">'+emailField+(mode==="reset"?"":passwordField(mode==="register"))+'<button>Send verification code</button></form>'+links);
+ return page(message+'<h2>'+title+'</h2><p>Use your invited email address. First time here? Choose Create account to set a password and verify your inbox.</p>'+'<form method="post" action="'+path+'"><input type="hidden" name="action" value="'+mode+'">'+emailField+(mode==="reset"?"":passwordField(mode==="register"))+'<button>Send verification code</button></form>'+links);
 }
 function codeForm(purpose,message=""){
  const reset=purpose==="reset";

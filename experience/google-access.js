@@ -11,7 +11,8 @@
      const form=document.createElement('form');
      form.method='post';form.action='/api/customer/identity';
      const input=document.createElement('input');input.type='hidden';input.name='credential';input.value=result.credential;
-     form.append(input);document.body.append(form);form.submit()
+     const tx=document.createElement('input');tx.type='hidden';tx.name='transaction';tx.value=box.dataset.nonce;
+     form.append(input,tx);document.body.append(form);form.submit()
    }});
    id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(335,box.clientWidth)});
   }catch{feedback.textContent='Use the full-page Google option below.'}
