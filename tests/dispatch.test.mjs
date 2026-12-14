@@ -29,3 +29,14 @@ test('guest tracking and restricted dispatch',async()=>{
  assert.equal((await call({action:'advance',stage:0,ref:row.ref,rider:'Test'},cookie)).status,403);
  assert.equal((await onRequestGet({request:request(undefined,cookie),env})).status,303);
 });
+import {onRequestGet as emailPage} from '../functions/api/customer/email.js';
+test('a previous non-admin session can switch to the admin sign-in form',async()=>{
+ const id='previous';
+ sqlite.prepare('INSERT INTO customer_accounts (id,identity_provider,identity_subject,email,created_at) VALUES (?,?,?,?,?)').run(id,'google','prev','prior@example.invalid',1);
+ const cookie=(await createCustomerSession(DB,id)).cookie.split(';')[0];
+ const res=await emailPage({request:new Request(origin+'/api/customer/email',{headers:{Cookie:cookie}}),env});
+ assert.equal(res.status,200);assert.match(await res.text(),/Admin sign-in/);
+ const retry=await onRequestGet({request:new Request(origin+'/admin?checked=1'),env});
+ assert.equal(retry.headers.get('location'),'/api/customer/email?retry=1');
+ assert.equal((await call(undefined,cookie)).status,403);
+});

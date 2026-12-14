@@ -1,6 +1,6 @@
 import {sameOriginForm} from "./_form-security.js";
 import {emailPilotConfigured,beginEmailChallenge,finishEmailChallenge} from "./_email-auth.js";
-import {resolveCustomerSession,readSessionCookie} from "../_customer-session.js";
+import {admin} from "../dispatch.js";
 import {secureHeaders,redirect} from "./_google.js";
 const path="/api/customer/email";
 const headers={...secureHeaders,"Referrer-Policy":"same-origin","Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
@@ -21,10 +21,9 @@ const errorHtml=message=>'<p role="alert" tabindex="-1" autofocus><strong>Could 
 export async function onRequestGet({request,env}){
  if(!emailPilotConfigured(request,env))return unavailable();
  try{
-  const account=await resolveCustomerSession(env.DB,readSessionCookie(request));
-  if(account)return redirect("/admin?checked=1");
+  if(await admin(request,env))return redirect("/admin");
   const mode=new URL(request.url).searchParams.get("mode");
-  return startForm(mode==="register"||mode==="reset"?mode:"login",new URL(request.url).searchParams.get("changed")==="1"?"<p>Password updated. Sign in with your new password.</p>":"");
+  return startForm(mode==="register"||mode==="reset"?mode:"login",new URL(request.url).searchParams.has("retry")?'<p role="alert">Your admin session was not saved. Open this page in Chrome with cookies enabled and sign in again.</p>':new URL(request.url).searchParams.get("changed")==="1"?"<p>Password updated. Sign in with your new password.</p>":"");
  }catch{return unavailable();}
 }
 export async function onRequestPost({request,env}){
