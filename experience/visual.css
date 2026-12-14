@@ -307,3 +307,16 @@ html:not(.paused) :is(.pilot,.manifest figure){translate:calc((var(--px,50%) - 5
 .manifest figure{box-shadow:0 22px 55px #36425426;animation:floatPhoto 7s ease-in-out infinite alternate}
 @keyframes floatPhoto{to{transform:translateY(-12px) rotate(.7deg)}}
 }
+
+/* A single scroll sequence, then normal reading. */
+html:not(.paused) .story{height:310svh}
+.manifest figure,#sea img{animation:none}
+.manifest figure{translate:none!important}
+.about{padding-block:8vw 2rem}
+.route-rule{grid-column:1/-1;width:100%;overflow:visible}
+.steps{gap:2.2rem 5vw;padding-top:0}
+.steps a{display:inline-block;color:var(--wine);margin-top:1.2rem}
+#links{gap:1.6rem;white-space:nowrap}
+@media(max-width:910px){#links{gap:1rem}}
+@media(max-width:760px){.route-rule{display:none}.steps>div{border-left:2px solid #bc3447;padding-left:1.25rem}.about{padding-top:4.5rem}}
+@media(prefers-reduced-motion:reduce){html:not(.paused) .story{height:100svh}}

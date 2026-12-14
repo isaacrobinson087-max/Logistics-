@@ -6,8 +6,9 @@ const b64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(
 const unb64=s=>{if(!/^[A-Za-z0-9_-]+$/.test(s))throw Error("invalid token");return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0));};
 const random=()=>b64(crypto.getRandomValues(new Uint8Array(32)));
 const secureHeaders={"Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff"};
-const cookie=(v,age)=>COOKIE+"="+v+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+age;
-const clear=()=>cookie("",0);
+const cookie=(v,age,name=COOKIE)=>name+"="+v+"; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age="+age;
+const clear=name=>cookie("",0,name);
+const names=request=>(request.headers.get("Cookie")||"").split(";").map(s=>s.trim().split("=")[0]).filter(n=>/^__Host-kinetic_oauth_[a-zA-Z0-9_-]{43}$/.test(n));
 const json=(data,status=200)=>Response.json(data,{status,headers:secureHeaders});
 function redirect(location,cookies=[]){const headers=new Headers({...secureHeaders,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers});}
 function config(request,env){
@@ -25,12 +26,14 @@ export async function start(request,env){
  const challenge=b64(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(verifier))));
  const url=new URL(AUTH);url.search=new URLSearchParams({client_id:c.id,redirect_uri:c.redirectUri,response_type:"code",scope:"openid email",state,nonce,code_challenge:challenge,code_challenge_method:"S256",prompt:"select_account"});
  const issued=Math.floor(Date.now()/1000);
- return redirect(url.toString(),[cookie([state,nonce,verifier,issued].join("."),TTL)]);
+ // Keep up to three simultaneous browser transactions. Each callback clears its own cookie.
+ const expired=names(request).slice(0,-2).map(clear);
+ return redirect(url.toString(),[...expired,cookie([state,nonce,verifier,issued].join("."),TTL,COOKIE+"_"+state)]);
 }
-function transaction(request){
- const matches=(request.headers.get("Cookie")||"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(COOKIE+"="));
+function transaction(request,name){
+ const matches=(request.headers.get("Cookie")||"").split(";").map(s=>s.trim()).filter(s=>s.startsWith(name+"="));
  if(matches.length!==1)return null;
- const parts=matches[0].slice(COOKIE.length+1).split(".");
+ const parts=matches[0].slice(name.length+1).split(".");
  if(parts.length!==4||!parts.slice(0,3).every(x=>/^[A-Za-z0-9_-]{43}$/.test(x))||!/^\d{1,12}$/.test(parts[3]))return null;
  const [state,nonce,verifier,issued]=parts;const now=Math.floor(Date.now()/1000);
  if(Number(issued)>now||now-Number(issued)>TTL)return null;
@@ -53,8 +56,11 @@ export async function verifyGoogleIdToken(jwt,clientId,nonce,fetcher=fetch,now=M
 }
 export async function callback(request,env,fetcher=fetch){
  const c=config(request,env);if(!c)return json({error:"Customer sign-in unavailable"},503);
- const fail=(reason="")=>redirect("/api/customer?login=failed"+(reason?"&reason="+reason:""),[clear()]);
- const tx=transaction(request),q=new URL(request.url).searchParams;
+ const q=new URL(request.url).searchParams;
+ const candidate=COOKIE+"_"+q.get("state");
+ const name=names(request).includes(candidate)?candidate:COOKIE;
+ const fail=(reason="")=>redirect("/api/customer?login=failed"+(reason?"&reason="+reason:""),[clear(name)]);
+ const tx=transaction(request,name);
  if(q.has("error"))return fail("provider");
  if(!tx||q.getAll("state").length!==1||q.get("state")!==tx.state||q.getAll("code").length!==1||!q.get("code")||q.get("code").length>4096)return fail();
  let stage="exchange";
@@ -76,7 +82,8 @@ export async function callback(request,env,fetcher=fetch){
  stage="session";
  const session=await createCustomerSession(c.db,account.id,now);
  await revokeCustomerSession(c.db,readSessionCookie(request));
- return redirect("/api/customer",[clear(),session.cookie]);
+ return redirect("/api/customer",[clear(name),session.cookie]);
  }catch{if(stage==="exchange")console.warn("KINETIC OAuth token exchange request failed");return fail(stage);}
 }
 export {secureHeaders,json,redirect,config};
+

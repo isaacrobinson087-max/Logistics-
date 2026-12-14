@@ -6,20 +6,20 @@
 <meta name="theme-color" content="#fafafa">
 <link rel="preload" href="/media/cargo.webp" as="image">
 <link rel="stylesheet" href="/visual.css"><link rel="stylesheet" href="/route.css">
-<script defer src="/yard.js"></script><script defer src="/journey.js"></script><script defer src="/route.js"></script><script defer src="/client.js"></script>
+<script defer src="/journey.js"></script><script defer src="/route.js"></script><script defer src="/client.js"></script>
 <script defer src="/orbit.js"></script></head>
 <body><div class="aura" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header id="mast">
 <a href="#home" class="logo" aria-label="Kinetic home"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M7 6h12L11 24 7 32V6Z M21 6h20L21 26l20 16H21L9 31l12-25Z"/><path fill="#b62837" d="M28 21 41 6H27L17 17z"/></svg><span>KINETIC</span></a>
-<nav id="links" aria-label="Main"><a href="#home">Home</a><a href="#services">Services</a><a href="#book">Book a delivery</a></nav>
+<nav id="links" aria-label="Main"><a href="#home">Home</a><a href="#services">Services</a><a href="#book">Book a delivery</a><a href="/api/customer">Sign in</a></nav>
 <a class="fast" href="#track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>Track shipment</a>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
 </header>
 <main id="main" tabindex="-1">
 <section id="home">
 <div class="story"><div class="stage">
-<canvas id="yard" aria-hidden="true"></canvas>
+
 <div id="sea"><img src="/media/sea.webp" alt="Cargo ship at sea"></div>
 <div id="arrival"><a class="primary" href="/?ref=KNT-DEMO#track">Follow the rider</a></div><div id="opening"><video class="film" muted playsinline loop poster="/media/dock.webp" src="/media/boat.mp4" aria-hidden="true"></video>
 <h1><span>Precision</span> <span>delivery<i>.</i></span></h1>
@@ -29,14 +29,9 @@
 <div id="promise"><p>Every move. <em>Made simple.</em></p><span>One tracking code connects the sender, the rider and the person waiting.</span></div><div id="journeyText"></div>
 <div class="controls"><span id="sceneName">Scroll to explore</span><span class="progress"><i></i></span><button id="pause" aria-label="Pause motion">❚❚</button></div>
 </div></div>
-<section class="about"><video class="film" muted playsinline loop src="/media/pack.mp4" aria-hidden="true"></video><div><p class="eyebrow">About Kinetic</p><h2>From the loading bay <br>to your door.</h2></div>
+<section class="about"><div><p class="eyebrow">About Kinetic</p><h2>From the loading bay <br>to your door.</h2></div>
 <div class="aboutBody"><p>There’s always someone waiting. A shop restocking its shelves. A customer expecting an order. Kinetic lets both sides follow the same delivery from collection to arrival.</p></div></section>
-<section class="crossing" aria-label="Explore the journey">
-<div class="cinema">
-<video id="reel" preload="metadata" muted playsinline poster="/media/poster.webp" aria-hidden="true"><source media="(max-width: 760px)" src="/media/mobile.mp4" type="video/mp4"><source src="/media/story.mp4" type="video/mp4"></video>
-<div class="cinema-copy"><p class="eyebrow">Freight in motion</p><h2 id="cutTitle">Out of the depot.</h2><p id="cutText">A truck takes the first load from the warehouse to the terminal.</p></div>
-<div class="cuts" aria-label="Choose a scene"><button>Road</button><button>Air</button><button>Sea</button><button>Last mile</button></div>
-</div></section>
+
 <section class="manifest"><div><p class="eyebrow">Behind the delivery</p><h2>Every handoff <br>counts<i>.</i></h2>
 <div class="choices">
 <button aria-expanded="true">Collection</button><p>Enter your pickup point, destination and a short description. You’ll get a reference to use in this browser.</p>
@@ -45,8 +40,8 @@
 <button aria-expanded="false">Arrival</button><p hidden>Once the rider marks the parcel delivered, both sender and recipient can check the time in the shipment history.</p>
 </div><a class="primary" href="#services">Explore services</a></div>
 <figure><img src="/media/kinetic-warehouse.webp" alt="Warehouse aisles stacked with packages" loading="lazy"></figure></section>
-<div class="fleet"><a href="#services"><img loading="lazy" src="/media/dock.webp" alt="">Dispatch</a><a href="#services"><img loading="lazy" src="/media/sunset.webp" alt="">Road freight</a><a href="#services"><img loading="lazy" src="/media/rider.jpg" alt="">Last mile</a></div>
-<section class="handoff"><div><h2>Follow your<br>delivery<i>.</i></h2><p>Try the sample code. See the rider’s route and how far they have to go.</p><a class="primary" href="/?ref=KNT-DEMO#track">Try demo tracking</a></div><div class="return-trip"><img src="/media/port.webp" alt="Truck leaving the port at sunset"></div></section>
+
+
 <section class="answers"><h2>Before you send<i>.</i></h2>
 <details><summary>Can someone else track my delivery?</summary><p>Only KNT-DEMO works across devices. New bookings are saved in the browser that created them.</p></details>
 <details><summary>What if I lose the tracking code?</summary><p>Open the staff demo in this browser and find your booking. In the demo you can also try KNT-DEMO.</p></details>
@@ -56,7 +51,7 @@
 <section id="services" hidden>
 <div class="service-intro"><div><p class="eyebrow">Our services</p><h1>From pickup<br>to handoff<i>.</i></h1><p>Book a collection, save your code and follow your parcel to the door.</p><a class="primary" href="#book">Book a delivery</a></div>
 <div class="pilot"><img src="/media/pilot.webp" alt="Kinetic rider presenting a rotating parcel"><div class="spinbox" aria-hidden="true"><div class="carton"><b>KINETIC</b><b></b><b>KINETIC</b><b></b><b></b><b></b></div></div></div></div>
-<div class="carriage"><img src="/media/v6-truck.webp" loading="lazy" alt="Container truck"><span>From your hands to their door.</span></div><div class="steps"><div><h2>Pickup</h2><p>Tell us where to collect your parcel and what you’re sending.</p></div><div><h2>Dispatch</h2><p>Keep your booking code. Use it to check when a rider accepts your delivery.</p></div><div><h2>Last mile</h2><p>Use your code in this browser to follow the simulated delivery.</p><a href="#track">Track a shipment</a></div></div></section>
+<div class="steps"><svg class="route-rule" viewBox="0 0 900 50" fill="none" aria-hidden="true"><path d="M10 25 H225 Q250 25 265 15 T305 5 H530 Q550 5 565 15 T600 25 H886" stroke="#abb5bf" stroke-width="2"/><g fill="#b52236"><circle cx="10" cy="25" r="6"/><circle cx="450" cy="5" r="5"/><circle cx="886" cy="25" r="6"/></g></svg><div><h2>Pickup</h2><p>Tell us where to collect your parcel and what you’re sending.</p></div><div><h2>Dispatch</h2><p>Keep your booking code. Use it to check when a rider accepts your delivery.</p></div><div><h2>Last mile</h2><p>Use your code in this browser to follow the simulated delivery.</p><a href="/?ref=KNT-DEMO#track">Follow a sample delivery →</a></div></div></section>
 <section id="tools" hidden><div class="tool-art" aria-hidden="true"><canvas id="earth"></canvas></div>
 <div class="tabs"><a href="#book">Book</a><a href="#track">Track</a></div>
 <section id="book" hidden>
@@ -76,5 +71,5 @@
 </section>
 <section id="desk" hidden><p class="eyebrow">Staff preview</p><h1>Dispatch desk.</h1><p id="result" role="status"></p><div id="dashboard"></div></section>
 </main>
-<footer><a href="#home" class="logo">KINETIC</a><a href="mailto:kineticlogistics536@gmail.com">kineticlogistics536@gmail.com</a><a href="#about">About</a><a href="#contact">Contact</a><a href="#account">Account</a><a href="#desk">Staff demo</a><button id="toggle">Pause motion</button></footer>
+<footer><a href="#home" class="logo">KINETIC</a><a href="mailto:kineticlogistics536@gmail.com">kineticlogistics536@gmail.com</a><a href="#about">About</a><a href="#contact">Contact</a><a href="/api/customer">Account</a><a href="#desk">Staff demo</a><button id="toggle">Pause motion</button></footer>
 </body></html>

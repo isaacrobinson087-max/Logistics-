@@ -1,0 +1,40 @@
+KINETIC | V9 engineering handover | 14 December 2026
+
+Start here
+Main https://kinetic-logistics.pages.dev/ · source https://github.com/isaacrobinson087-max/Logistics- · branch main. Edit experience/ for the public site. npm run build publishes dist/ and keeps the older pages at /portal. Account access is /api/customer. The separate demonstration at https://kinetic-freight-studio.prophkensol25.chatgpt.site uses shared fictional bookings. Never put personal information into either demo.
+
+V9 keeps the suspended container, sea transition, map, rider and rotating parcel. Removed the truck canvas, vehicle montage, fleet cards, repeat tracking panel and moving truck below the rider. Keep the middle quiet. The desktop cursor, phone tap feedback and pause control remain. Use white, grey and red. No customer dashboard.
+
+Current limits
+Main bookings use localStorage. KNT-DEMO is simulated. Staff demo and legacy operations are demonstrations without production privileges. Cloudflare health reports D1, Google and Brevo settings present. This does not confirm deployed migrations, provider acceptance or delivery. Google and email identities are separate. Password login requires a code and is limited to the verified Brevo sender. V9 links directly to both methods, isolates parallel OAuth tabs and improves email recovery feedback. Tests use synthetic identities. Do not interpret a configured flag as an authenticated session.
+
+Build sequence and acceptance criteria
+
+1. Prove identity on the main domain
+Check D1 migrations 0003 through 0005 and the exact Google callback https://kinetic-logistics.pages.dev/api/customer/callback. Confirm a real Google return, reload, logout and cancellation. Check owner email registration, newest OTP in the same browser, login, reset and invalidation of old sessions. Check Brevo delivery events for failed mail. Record only failure stage and request ID. Never save codes, tokens, passwords, precise locations or credentials in chat, logs or Drive. Before wider email access replace pilot password rules with production identity management, per-account and per-IP limits and verified recovery. Keep guest booking and tracking available. Never grant staff permissions from customer sign-in.
+
+2. Separate live and test data
+Use a dedicated production D1 database and preview database. Keep practice endpoints synthetic. Use Pages Functions for the same-origin API, a Worker for scheduled cleanup and a queue for notifications. Bind secrets in Cloudflare. Back up before additive migrations and exercise restore. Add organisations, staff memberships, riders, authorised devices, shipments, stops, assignments, shipment events, tracking grants, latest positions, delivery proofs, notification jobs and audit records. Index organisation, shipment, assignment and event time. Store all times in UTC. Keep customer contact and proof files out of public queries. Require server-side role and organisation checks on every staff operation.
+
+3. Booking and assignment
+POST /api/v1/shipments accepts validated pickup, destination, contact, parcel and an idempotency key. Return a display reference and separate high-entropy tracking link or code. Store only a digest of the public credential. Rate-limit lookup and allow revocation and expiry. Never accept the short demo reference as production authorization. Store the initial event and notification job together. Dispatch assigns one available rider in a conditional transaction. Rider accepts or declines. Process requested → assigned → accepted → collected → in transit → delivered. Support failed attempts, returns and cancellation with reason. Reject stale updates and duplicates. Reassignment immediately invalidates earlier rider access.
+
+4. Rider phone app
+Start Android-first with a signed internal build. Invite riders, enrol each device and require staff approval. Use revocable short sessions with secure device storage. Show assigned jobs, directions, contact controls, start trip, pickup confirmation, delivery confirmation and report issue. Request location permission with a clear purpose. Use an active-trip location foreground service with persistent notification and stop control. Only collect during an accepted active job. Stop on completion, cancellation, reassignment, logout or permission withdrawal. Test screen lock, battery saver, denied permission, reboot and network loss on real phones.
+
+5. Live location pipeline
+Phone GPS → authenticated POST /api/v1/rider/positions → validate current assignment, device, timestamps, sequence and accuracy → D1 latest position → tracking map and admin map. Begin with updates every 10–15 seconds in motion and less often at rest. Tune after battery tests. Queue a bounded encrypted offline buffer and discard expired or superseded samples. Deduplicate retries and prevent old coordinates replacing newer ones. Flag impossible jumps for review. Keep an explicit last-seen timestamp. Retain the minimum location data needed and set deletion schedules before launch.
+
+6. Recipient map without an account
+A sender shares a code or link. Exchange the token for a short scoped session and remove it from the address bar. Suppress referrers and third-party analytics on tracking. GET /api/v1/tracking returns only allowed status, approximate route, last update, ETA range and active rider position for this shipment. Hide unrelated stops, private addresses and rider history. Show precise movement only on the relevant leg. Start with 10-second polling while visible and back off on errors. Later use Durable Objects with WebSockets if traffic warrants it. Use a licensed map and routing provider with restricted credentials. Mark stale after 45 seconds and offline after two minutes. Never animate invented progress. Stop the feed at delivery and show confirmation instead.
+
+7. Admin dashboard
+Replace the public practice desk with a separate protected staff route. Require MFA, least privilege and audited invitations. Admin manages staff, access and settings. Dispatch handles jobs, assignments, exceptions and active routes. Support has limited lookup and resend access. Riders see assigned jobs only. Include a mobile queue, today and date-range filters, search, unassigned jobs, active riders, stale GPS alerts, delayed jobs, proof, failed notifications, retry, cancellation and reassignment. Log actor, action, reason and time. Test blocked cross-company and cross-rider access before connecting real data.
+
+8. Delivery and communications
+Use a single-use recipient confirmation or consented proof stored in private R2 with expiring access. Complete shipment and stop tracking atomically. Queue booking, collection, arrival and completion messages via Brevo with idempotent retries and failure reporting. Keep notification failure independent of booking success. Verify sender domain, inbox delivery, bounce handling and suppression. Add SMS or WhatsApp only after opt-in and provider setup.
+
+9. Release gate
+Run npm run build plus end-to-end tests on separate sender, rider, recipient and dispatcher devices. Verify exactly one booking after repeated taps, loss and recovery of GPS, revoked links, rider replacement, no post-delivery sharing, successful proof and email delivery. Monitor errors, stale trips, queue failures, latency and cost without logging secrets. Pilot a small internal route with consent. Keep a kill switch for new bookings and location ingestion, preserve active shipment records, and roll back to the previous deployment if needed. Update GitHub and Drive after each verified milestone.
+
+Next chat should read this handover and the latest main commit first. Start with real account verification and report the exact failing stage. Then build protected staff roles and the first cross-device booking-to-delivery test. Preserve the public design and existing test data.

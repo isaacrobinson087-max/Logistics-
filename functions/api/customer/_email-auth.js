@@ -58,8 +58,8 @@ export async function beginEmailChallenge(request,env,{purpose,email,password},s
   if(account)return {error:"Unable to register. Try sign-in or password recovery."};
   stored=await hashPassword(password);
  }else{
-  if(!account||account.state!=="active")return {error:"Unable to continue with these details."};
-  if(purpose==="login"&&!await passwordMatches(password,account.password_hash))return {error:"Unable to continue with these details."};
+  if(!account||account.state!=="active")return {error:"Check your email and password. If you only used Google, create an email account first."};
+  if(purpose==="login"&&!await passwordMatches(password,account.password_hash))return {error:"Check your email and password. If you only used Google, create an email account first."};
   stored=account.password_hash;customerId=account.id;
  }
  const token=random(),tokenHash=await digest(token),code=generateCode();
@@ -75,7 +75,8 @@ export async function beginEmailChallenge(request,env,{purpose,email,password},s
 }
 export async function finishEmailChallenge(request,env,{code,password}){
  const db=env.DB,t=now(),token=readChallenge(request);
- if(!token||typeof code!=="string"||!/^\d{6}$/.test(code))return {error:"Enter the six-digit code."};
+ if(!token)return {error:"Verification session missing. Restart in the same browser with cookies enabled."};
+ if(typeof code!=="string"||!/^\d{6}$/.test(code))return {error:"Enter the six-digit code."};
  const id=await digest(token);
  const challenge=await db.prepare("UPDATE customer_email_challenges SET attempts=attempts+1 WHERE token_hash=? AND expires_at>? AND attempts<5 RETURNING purpose,email,customer_id,password_hash").bind(id,t).first();
  if(!challenge||!pilotEmailAllowed(env,challenge.email))return {error:"Code expired or too many attempts. Start again."};
@@ -103,3 +104,4 @@ export async function finishEmailChallenge(request,env,{code,password}){
  await revokeCustomerSession(db,readSessionCookie(request));
  return {cookies:[cookie("",0),sessionCookie(session)]};
 }
+

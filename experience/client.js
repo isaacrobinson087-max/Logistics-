@@ -85,7 +85,7 @@
   let checking=false;async function refresh(){if(checking)return;checking=true;try{rows=await api('');renderDesk();}catch(err){desk.replaceChildren(node('p',err.message),action('Retry',refresh))}finally{checking=false;}}
   function renderPage(){
     const hash=location.hash.slice(1).replace(/^[/]/,'');
-    if(['about','contact','ops','rider','account'].includes(hash)){location.replace('/portal.html'+location.search+'#/'+hash);return}
+    if(hash==='account'){location.replace('/api/customer');return}if(['about','contact','ops','rider'].includes(hash)){location.replace('/portal.html'+location.search+'#/'+hash);return}
     if(hash==='main')return;
     const page=['services','track','book','desk'].includes(hash)?hash:'home';
     for(const id of ['home','services','book','track','desk'])get(id).hidden=id!==page;
