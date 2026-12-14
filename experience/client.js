@@ -74,7 +74,7 @@
   get('sample').onclick=()=>jump('KNT-DEMO');
   lookup.addEventListener('submit',e=>{e.preventDefault();jump(lookup.elements.ref.value.trim().toUpperCase());});
   book.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(book)),sig=JSON.stringify(data);if(sig!==bookSignature||!requestId){requestId=crypto.randomUUID();bookSignature=sig;}
-    const btn=book.querySelector('[type=submit],button');btn.disabled=true;announce('Booking demo shipment…');
+    const btn=book.querySelector('[type=submit]');btn.disabled=true;announce('Booking demo shipment…');
     try{const s=await api('',{...data,requestId});requestId='';book.reset();announce('Shipment booked. Your reference is '+s.ref);jump(s.ref);await refresh();}catch(e){announce(e.message);}finally{btn.disabled=false;}});
   async function advance(s,rider,b){const target=b.currentTarget;target.disabled=true;try{await api('/'+s.ref,{stage:s.stage,rider});announce('Shipment updated.');if(activeRef===s.ref)await show(s.ref,true);}catch(err){announce(err.message)}finally{await refresh();target.disabled=false;}}
   function renderDesk(){desk.replaceChildren();const nav=node('div','','desk-tabs');
@@ -113,3 +113,4 @@
   setInterval(sync,30000);
   renderPage();
 })();
+

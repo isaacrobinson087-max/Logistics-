@@ -76,14 +76,24 @@ export async function callback(request,env,fetcher=fetch){
  stage="identity";
  const identity=await verifyGoogleIdToken(data.id_token,c.id,tx.nonce,fetcher);
  stage="account";
- const now=Math.floor(Date.now()/1000);
- const account=await c.db.prepare("INSERT INTO customer_accounts (id,identity_provider,identity_subject,email,created_at) VALUES (?,'google',?,?,?) ON CONFLICT(identity_provider,identity_subject) DO UPDATE SET email=excluded.email WHERE customer_accounts.state='active' RETURNING id,state").bind(crypto.randomUUID(),identity.subject,identity.email,now).first();
- if(!account||account.state!=="active")return fail("account");
- stage="session";
- const session=await createCustomerSession(c.db,account.id,now);
- await revokeCustomerSession(c.db,readSessionCookie(request));
- return redirect("/api/customer",[clear(name),session.cookie]);
+ return await issueGoogleSession(request,c,identity,clear(name),fail);
  }catch{if(stage==="exchange")console.warn("KINETIC OAuth token exchange request failed");return fail(stage);}
 }
 export {secureHeaders,json,redirect,config};
 
+
+
+export async function issueGoogleSession(request,c,identity,clearCookie,fail){
+ try{
+
+ const now=Math.floor(Date.now()/1000);
+ const account=await c.db.prepare("INSERT INTO customer_accounts (id,identity_provider,identity_subject,email,created_at) VALUES (?,'google',?,?,?) ON CONFLICT(identity_provider,identity_subject) DO UPDATE SET email=excluded.email WHERE customer_accounts.state='active' RETURNING id,state").bind(crypto.randomUUID(),identity.subject,identity.email,now).first();
+ if(!account||account.state!=="active")return fail("account");
+
+ try{const session=await createCustomerSession(c.db,account.id,now);
+ await revokeCustomerSession(c.db,readSessionCookie(request));
+ return redirect("/api/customer?signed=1",[clearCookie,session.cookie]);
+
+ }catch{return fail("session")}
+ }catch{return fail("account")}
+}

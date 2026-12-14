@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/visual.css"><link rel="stylesheet" href="/route.css">
 <script defer src="/journey.js"></script><script defer src="/route.js"></script><script defer src="/client.js"></script>
 <script defer src="/orbit.js"></script></head>
-<body><div class="aura" aria-hidden="true"></div>
+<body><div class="aura" aria-hidden="true"><video class="film ambient" muted playsinline loop preload="none" src="/media/boat.mp4"></video></div>
 <a class="skip" href="#main">Skip to content</a>
 <header id="mast">
 <a href="#home" class="logo" aria-label="Kinetic home"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M7 6h12L11 24 7 32V6Z M21 6h20L21 26l20 16H21L9 31l12-25Z"/><path fill="#b62837" d="M28 21 41 6H27L17 17z"/></svg><span>KINETIC</span></a>
@@ -27,9 +27,9 @@
 <div class="start"><p>From freight to your front door.</p><a class="primary" href="#book">Book a delivery</a></div>
 </div>
 <div id="promise"><p>Every move. <em>Made simple.</em></p><span>One tracking code connects the sender, the rider and the person waiting.</span></div><div id="journeyText"></div>
-<div class="controls"><span id="sceneName">Scroll to explore</span><span class="progress"><i></i></span><button id="pause" aria-label="Pause motion">❚❚</button></div>
+<div class="controls"><span id="sceneName">Scroll to explore</span><span class="progress"><i></i></span></div>
 </div></div>
-<section class="about"><div><p class="eyebrow">About Kinetic</p><h2>From the loading bay <br>to your door.</h2></div>
+<div class="afterMap"><video class="film ambient" muted playsinline loop preload="none" aria-hidden="true" src="/media/pack.mp4"></video><section class="about"><div><p class="eyebrow">About Kinetic</p><h2>From the loading bay <br>to your door.</h2></div>
 <div class="aboutBody"><p>There’s always someone waiting. A shop restocking its shelves. A customer expecting an order. Kinetic lets both sides follow the same delivery from collection to arrival.</p></div></section>
 
 <section class="manifest"><div><p class="eyebrow">Behind the delivery</p><h2>Every handoff <br>counts<i>.</i></h2>
@@ -44,10 +44,10 @@
 
 <section class="answers"><h2>Before you send<i>.</i></h2>
 <details><summary>Can someone else track my delivery?</summary><p>Only KNT-DEMO works across devices. New bookings are saved in the browser that created them.</p></details>
-<details><summary>What if I lose the tracking code?</summary><p>Open the staff demo in this browser and find your booking. In the demo you can also try KNT-DEMO.</p></details>
+<details><summary>What if I lose the tracking code?</summary><p>Look for the reference in your browser history on the device used to book. You can also try KNT-DEMO.</p></details>
 <details><summary>Can I arrange a real pickup here?</summary><p>This public demo lets you test the booking and tracking process. Use fictional details only. No rider will be dispatched, and the map shows simulated movement.</p></details>
 </section><section class="closeout"><h2>Ready to move?</h2><a class="primary" href="#book">Book a delivery</a></section>
-</section>
+</div></section>
 <section id="services" hidden>
 <div class="service-intro"><div><p class="eyebrow">Our services</p><h1>From pickup<br>to handoff<i>.</i></h1><p>Book a collection, save your code and follow your parcel to the door.</p><a class="primary" href="#book">Book a delivery</a></div>
 <div class="pilot"><img src="/media/pilot.webp" alt="Kinetic rider presenting a rotating parcel"><div class="spinbox" aria-hidden="true"><div class="carton"><b>KINETIC</b><b></b><b>KINETIC</b><b></b><b></b><b></b></div></div></div></div>
@@ -59,8 +59,14 @@
 <form id="bookForm">
 <label>Pickup location<input name="pickup" required minlength="2" maxlength="80" placeholder="Benin City hub"></label>
 <label>Drop-off location<input name="dropoff" required minlength="2" maxlength="80" placeholder="Ugbowo depot"></label>
-<label>Parcel description<input name="parcel" required minlength="2" maxlength="80" placeholder="Document envelope"></label>
-<button class="primary">Create demo shipment</button>
+<details id="parcelPanel"><summary>Parcel description <span id="parcelPreview">Choose details ＋</span></summary>
+<div class="fields"><label>Item type<select id="kind"><option>Documents</option><option>Clothing</option><option>Electronics</option><option>Food</option><option>Other</option></select></label>
+<label>Quantity<input id="qty" type="number" min="1" max="999" value="1" required></label>
+<label>Weight in kg (optional)<input id="kg" type="number" step="0.01" min="0.01" max="999" placeholder="e.g. 1.5"></label>
+<label>Handling<select id="care"><option>Standard</option><option>Fragile</option><option>Keep upright</option></select></label></div>
+<label>Contents or notes<input id="notes" maxlength="35" placeholder="e.g. Sealed envelope"></label>
+<button type="button" id="done">Done</button></details><input type="hidden" name="parcel" id="parcelValue">
+<button type="submit" class="primary">Create demo shipment</button>
 </form><div id="status" role="status"></div>
 </section>
 <section id="track" hidden><h1>Track a shipment.</h1>
@@ -71,5 +77,6 @@
 </section>
 <section id="desk" hidden><p class="eyebrow">Staff preview</p><h1>Dispatch desk.</h1><p id="result" role="status"></p><div id="dashboard"></div></section>
 </main>
-<footer><a href="#home" class="logo">KINETIC</a><a href="mailto:kineticlogistics536@gmail.com">kineticlogistics536@gmail.com</a><a href="#about">About</a><a href="#contact">Contact</a><a href="/api/customer">Account</a><a href="#desk">Staff demo</a><button id="toggle">Pause motion</button></footer>
+<footer><a href="#home" class="logo">KINETIC</a><a href="#contact">Contact</a><a href="/api/customer">Account</a></footer>
 </body></html>
+
