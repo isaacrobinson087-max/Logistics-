@@ -357,3 +357,9 @@ body.lit:after{display:block;background:radial-gradient(ellipse 135px 105px at v
 #bookForm #parcelValue{display:none}
 #home{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.afterMap .ambient{display:none}}
+
+.kr-route code,.kr-route [data-k],#track,#copy{overflow-wrap:anywhere}
+#tools .tabs{flex-wrap:wrap;gap:.35rem 1.2rem}
+@media(max-width:420px){#tools .tabs{font-size:.9rem;gap:.75rem}}
+
+.kr-route{overflow-wrap:anywhere}.kr-head>*{min-width:0}

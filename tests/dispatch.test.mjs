@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {onRequest} from '../functions/api/dispatch.js';
+import {onRequestGet} from '../functions/admin.js';
+import {createCustomerSession} from '../functions/api/_customer-session.js';
+const origin='https://kinetic-logistics.pages.dev';
+const sqlite=new DatabaseSync(':memory:');
+sqlite.exec(readFileSync(new URL('../migrations/0003_customer_accounts.sql',import.meta.url),'utf8'));
+sqlite.exec(readFileSync(new URL('../migrations/0005_customer_email_auth.sql',import.meta.url),'utf8'));
+const DB={prepare(sql){const q=(...args)=>({bind:q,first:async()=>sqlite.prepare(sql).get(...args),run:async()=>sqlite.prepare(sql).run(...args),all:async()=>({results:sqlite.prepare(sql).all(...args)})});return q()},async batch(stmts){return Promise.all(stmts.map(x=>x.run()))}};
+const env={DB,CUSTOMER_AUTH_ORIGIN:origin,CUSTOMER_EMAIL_AUTH_ENABLED:'true',BREVO_SENDER_EMAIL:'sender@example.invalid',BREVO_API_KEY:'demo'};
+const request=(data,cookie='')=>{
+ const body=data&&JSON.stringify(data);
+ return new Request(origin+'/api/dispatch',{method:data?'POST':'GET',headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json','Content-Length':String(body?.length||0)},body});
+};
+const call=(data,cookie)=>onRequest({request:request(data,cookie),env});
+test('guest tracking and restricted dispatch',async()=>{
+ const data={action:'create',requestId:crypto.randomUUID(),pickup:'Test hub',dropoff:'Test desk',parcel:'Sample'};
+ const row=await (await call(data)).json();assert.match(row.ref,/^KNT-[0-9A-F]{32}$/);
+ assert.equal((await (await call(data)).json()).ref,row.ref);
+ assert.equal((await call({action:'read',ref:row.ref})).status,200);
+ assert.equal((await call()).status,403);
+ assert.equal((await onRequestGet({request:request(),env})).status,303);
+ sqlite.prepare('INSERT INTO customer_accounts (id,identity_provider,identity_subject,email,created_at) VALUES (?,?,?,?,?)').run('other','email','other@example.invalid','other@example.invalid',1);
+ const cookie=(await createCustomerSession(DB,'other')).cookie.split(';')[0];
+ assert.equal((await call(undefined,cookie)).status,403);
+ assert.equal((await call({action:'advance',stage:0,ref:row.ref,rider:'Test'},cookie)).status,403);
+ assert.equal((await onRequestGet({request:request(undefined,cookie),env})).status,303);
+});

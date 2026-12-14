@@ -12,7 +12,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header id="mast">
 <a href="#home" class="logo" aria-label="Kinetic home"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path fill="currentColor" d="M7 6h12L11 24 7 32V6Z M21 6h20L21 26l20 16H21L9 31l12-25Z"/><path fill="#b62837" d="M28 21 41 6H27L17 17z"/></svg><span>KINETIC</span></a>
-<nav id="links" aria-label="Main"><a href="#home">Home</a><a href="#services">Services</a><a href="#book">Book a delivery</a><a href="/api/customer">Sign in</a></nav>
+<nav id="links" aria-label="Main"><a href="#home">Home</a><a href="#services">Services</a><a href="#book">Book a delivery</a><a href="/admin">Sign in</a></nav>
 <a class="fast" href="#track"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>Track shipment</a>
 <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
 </header>
@@ -34,7 +34,7 @@
 
 <section class="manifest"><div><p class="eyebrow">Behind the delivery</p><h2>Every handoff <br>counts<i>.</i></h2>
 <div class="choices">
-<button aria-expanded="true">Collection</button><p>Enter your pickup point, destination and a short description. You’ll get a reference to use in this browser.</p>
+<button aria-expanded="true">Collection</button><p>Enter your pickup point, destination and a short description. You’ll get a reference to share with your recipient.</p>
 <button aria-expanded="false">Dispatch</button><p hidden>A dispatcher assigns the rider. Your tracking page shows when they accept the job and collect your parcel.</p>
 <button aria-expanded="false">In transit</button><p hidden>Open the tracking link to see the route and delivery progress. Try the sample to see a simulated journey.</p>
 <button aria-expanded="false">Arrival</button><p hidden>Once the rider marks the parcel delivered, both sender and recipient can check the time in the shipment history.</p>
@@ -43,19 +43,19 @@
 
 
 <section class="answers"><h2>Before you send<i>.</i></h2>
-<details><summary>Can someone else track my delivery?</summary><p>Only KNT-DEMO works across devices. New bookings are saved in the browser that created them.</p></details>
-<details><summary>What if I lose the tracking code?</summary><p>Look for the reference in your browser history on the device used to book. You can also try KNT-DEMO.</p></details>
+<details><summary>Can someone else track my delivery?</summary><p>Yes. Anyone with your private tracking link can view the demo delivery for 30 days. Share it only with your recipient.</p></details>
+<details><summary>What if I lose the tracking code?</summary><p>Open My deliveries in the browser you booked with. You can also try KNT-DEMO.</p></details>
 <details><summary>Can I arrange a real pickup here?</summary><p>This public demo lets you test the booking and tracking process. Use fictional details only. No rider will be dispatched, and the map shows simulated movement.</p></details>
 </section><section class="closeout"><h2>Ready to move?</h2><a class="primary" href="#book">Book a delivery</a></section>
 </div></section>
 <section id="services" hidden>
 <div class="service-intro"><div><p class="eyebrow">Our services</p><h1>From pickup<br>to handoff<i>.</i></h1><p>Book a collection, save your code and follow your parcel to the door.</p><a class="primary" href="#book">Book a delivery</a></div>
 <div class="pilot"><img src="/media/pilot.webp" alt="Kinetic rider presenting a rotating parcel"><div class="spinbox" aria-hidden="true"><div class="carton"><b>KINETIC</b><b></b><b>KINETIC</b><b></b><b></b><b></b></div></div></div></div>
-<div class="steps"><svg class="route-rule" viewBox="0 0 900 50" fill="none" aria-hidden="true"><path d="M10 25 H225 Q250 25 265 15 T305 5 H530 Q550 5 565 15 T600 25 H886" stroke="#abb5bf" stroke-width="2"/><g fill="#b52236"><circle cx="10" cy="25" r="6"/><circle cx="450" cy="5" r="5"/><circle cx="886" cy="25" r="6"/></g></svg><div><h2>Pickup</h2><p>Tell us where to collect your parcel and what you’re sending.</p></div><div><h2>Dispatch</h2><p>Keep your booking code. Use it to check when a rider accepts your delivery.</p></div><div><h2>Last mile</h2><p>Use your code in this browser to follow the simulated delivery.</p><a href="/?ref=KNT-DEMO#track">Follow a sample delivery →</a></div></div></section>
+<div class="steps"><svg class="route-rule" viewBox="0 0 900 50" fill="none" aria-hidden="true"><path d="M10 25 H225 Q250 25 265 15 T305 5 H530 Q550 5 565 15 T600 25 H886" stroke="#abb5bf" stroke-width="2"/><g fill="#b52236"><circle cx="10" cy="25" r="6"/><circle cx="450" cy="5" r="5"/><circle cx="886" cy="25" r="6"/></g></svg><div><h2>Pickup</h2><p>Tell us where to collect your parcel and what you’re sending.</p></div><div><h2>Dispatch</h2><p>Keep your booking code. Use it to check when a rider accepts your delivery.</p></div><div><h2>Last mile</h2><p>Use your tracking link to follow the simulated delivery.</p><a href="/?ref=KNT-DEMO#track">Follow a sample delivery →</a></div></div></section>
 <section id="tools" hidden><div class="tool-art" aria-hidden="true"><canvas id="earth"></canvas></div>
-<div class="tabs"><a href="#book">Book</a><a href="#track">Track</a></div>
+<div class="tabs"><a href="#book">Book</a><a href="#track">Track</a><a href="/deliveries">My deliveries</a></div>
 <section id="book" hidden>
-<h1>Send a parcel.</h1><p>Demo bookings stay in this browser. Use fictional details only.</p>
+<h1>Send a parcel.</h1><p>Shared pilot. Use fictional details only. The dispatch team and anyone with your code can view the booking for 30 days.</p>
 <form id="bookForm">
 <label>Pickup location<input name="pickup" required minlength="2" maxlength="80" placeholder="Benin City hub"></label>
 <label>Drop-off location<input name="dropoff" required minlength="2" maxlength="80" placeholder="Ugbowo depot"></label>
@@ -75,8 +75,8 @@
 <div id="trackError" role="status"></div><div id="tracking"></div><div id="copy"></div>
 </section>
 </section>
-<section id="desk" hidden><p class="eyebrow">Staff preview</p><h1>Dispatch desk.</h1><p id="result" role="status"></p><div id="dashboard"></div></section>
+
 </main>
-<footer><a href="#home" class="logo">KINETIC</a><a href="#contact">Contact</a><a href="/api/customer">Account</a></footer>
+<footer><a href="#home" class="logo">KINETIC</a><a href="/deliveries">My deliveries</a><a href="/admin">Admin sign-in</a></footer>
 </body></html>
 

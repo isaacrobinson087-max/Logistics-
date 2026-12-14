@@ -1,0 +1,13 @@
+@font-face{font-family:DM;src:url(/media/body.woff)}
+*{box-sizing:border-box}body{margin:0;color:#202633;font:16px/1.5 DM,Arial;background:radial-gradient(ellipse at top right,#f9e6e7,transparent 45%),linear-gradient(135deg,#fff,#ebf0f6);min-height:100vh}
+main{width:min(1120px,91%);margin:auto;padding:24px 0 10vh}
+header,section,article,nav,form,article>div:last-child{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:7vh;border-bottom:1px solid #c9cfd7;padding-bottom:20px}
+a{color:#862031;text-decoration:none;font-weight:bold}.brand{font:bold italic 24px Arial;letter-spacing:-1px;color:#1c2534}span,small{color:#b52236}small{font-weight:bold;letter-spacing:.08em}
+h1{font-size:clamp(40px,6vw,78px);letter-spacing:-.06em;margin:0;line-height:1.15}h2{letter-spacing:-.04em;margin:.35em 0}p{color:#505d6d;margin:10px 0}code{overflow-wrap:anywhere}
+button,input,.red{background:#ffffffdf;border:1px solid #d4d9e1;padding:12px 18px;border-radius:30px;font:inherit;color:inherit;cursor:pointer}
+input{min-width:0;max-width:100%;cursor:text}input[type=search]{flex:1}
+.red,button[aria-pressed=true]{color:white;background:#b52236;border-color:transparent}
+nav{margin:34px 0 18px;display:grid;grid-template-columns:repeat(4,1fr)}nav button{border-radius:16px;text-align:left;font-size:1.1rem;padding:20px}
+article{padding:24px;background:#ffffffec;margin:14px 0;border-radius:20px;box-shadow:0 6px 24px #27384d08}article>div{min-width:0;overflow-wrap:anywhere}form{max-width:100%}
+@media(max-width:700px){nav{grid-template-columns:1fr 1fr}nav button{padding:14px}article{padding:16px}article>div:last-child{width:100%}h2{font-size:21px}}

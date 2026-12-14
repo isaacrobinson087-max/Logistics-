@@ -1,7 +1,8 @@
 import {readSessionCookie,resolveCustomerSession} from "../_customer-session.js";
 import {config,secureHeaders,json} from "./_google.js";
-import {emailPilotConfigured} from "./_email-auth.js";
+import {adminOnly,emailPilotConfigured} from "./_email-auth.js";
 export async function onRequestGet({request,env}){
+ if(adminOnly(env))return new Response(null,{status:303,headers:{...secureHeaders,Location:'/admin'}});
  const google=!!config(request,env),email=emailPilotConfigured(request,env);
  if(!google&&!email)return json({error:"Customer sign-in unavailable"},503);
  try{

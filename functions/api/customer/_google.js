@@ -12,6 +12,7 @@ const names=request=>(request.headers.get("Cookie")||"").split(";").map(s=>s.tri
 const json=(data,status=200)=>Response.json(data,{status,headers:secureHeaders});
 function redirect(location,cookies=[]){const headers=new Headers({...secureHeaders,Location:location});for(const c of cookies)headers.append("Set-Cookie",c);return new Response(null,{status:303,headers});}
 function config(request,env){
+ if(env.CUSTOMER_AUTH_ORIGIN==="https://kinetic-logistics.pages.dev")return null;
  if((typeof env.CUSTOMER_AUTH_ENABLED!=="string"||env.CUSTOMER_AUTH_ENABLED.trim()!=="true")||!env.DB||!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||!env.CUSTOMER_AUTH_ORIGIN)return null;
  const id=typeof env.GOOGLE_CLIENT_ID==="string"?env.GOOGLE_CLIENT_ID.trim():"";
  const secret=typeof env.GOOGLE_CLIENT_SECRET==="string"?env.GOOGLE_CLIENT_SECRET.trim():"";
